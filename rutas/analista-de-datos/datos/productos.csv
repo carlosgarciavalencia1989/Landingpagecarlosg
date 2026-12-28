@@ -1,0 +1,25 @@
+﻿sku;nombre;categoria;marca;costo;precio
+TE-101;Tenis urbano;Tenis;Orión;118400;210000
+TE-102;Tenis running;Tenis;Orión;139400;206000
+TE-103;Tenis trail;Tenis;Orión;188400;287000
+TE-104;Tenis clásico;Tenis;Orión;198300;305000
+TE-105;Tenis infantil;Tenis;Nativa;112100;180000
+TE-106;Tenis plataforma;Tenis;Orión;120900;205000
+RO-101;Camiseta básica;Ropa;Kumbre;46000;85000
+RO-102;Camiseta deportiva;Ropa;Orión;59400;90000
+RO-103;Pantaloneta;Ropa;Nativa;34800;54000
+RO-104;Sudadera;Ropa;Nativa;45700;82000
+RO-105;Chaqueta ligera;Ropa;Kumbre;86800;135000
+RO-106;Leggins;Ropa;Kumbre;77400;135000
+AC-101;Medias x3;Accesorios;Orión;46700;69000
+AC-102;Gorra;Accesorios;Orión;18700;32000
+AC-103;Morral;Accesorios;Kumbre;46400;68000
+AC-104;Termo;Accesorios;Kumbre;61600;90000
+AC-105;Riñonera;Accesorios;Nativa;12900;21000
+AC-106;Guantes;Accesorios;Orión;65300;108000
+HO-101;Toalla;Hogar;Kumbre;85500;144000
+HO-102;Juego de sábanas;Hogar;Kumbre;41200;66000
+HO-103;Cobija;Hogar;Kumbre;95700;174000
+HO-104;Cortina;Hogar;Orión;68800;113000
+HO-105;Almohada;Hogar;Kumbre;103700;157000
+HO-106;Tapete;Hogar;Nativa;73300;110000

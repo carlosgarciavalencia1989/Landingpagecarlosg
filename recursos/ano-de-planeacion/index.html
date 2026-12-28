@@ -1,0 +1,787 @@
+<!doctype html><html lang="es"><head><link rel="icon" href="../../assets/logo.svg" type="image/svg+xml"><meta name="description" content="Juego de retos de planeación: un reto por mes y tres vidas."><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Año de Planeación · Carlosg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tablero de planeación — calendario de 12 meses arriba (carriles por módulo), un reto por mes en el centro, retroalimentación bajo el reto.  */
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --surface-2:#F5F7F9; --ink:#15202B; --muted:#55657A; --line:#D2DAE2; --line-2:#E3E8ED;
+  --accent:#1D5C82; --accent-ink:#FFFFFF; --accent-soft:#DDEAF3;
+  --signal:#A86A12; --signal-soft:#F6EAD4;
+  --red:#B8372A; --red-soft:#F5DAD5; --yellow:#9C7A00; --yellow-soft:#F4EAC3; --green:#2B7A4E; --green-soft:#D6ECDF; --blue:#2C659F; --blue-soft:#D9E6F4;
+  --shadow:0 1px 2px rgba(21,32,43,.06),0 4px 14px rgba(21,32,43,.06);
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0E151B; --surface:#16202A; --surface-2:#1B2733; --ink:#E3EAF0; --muted:#9BACBC; --line:#2C3B48; --line-2:#233140;
+    --accent:#6CB0DC; --accent-ink:#0E151B; --accent-soft:#1D3446;
+    --signal:#E3AA4E; --signal-soft:#3A2D16;
+    --red:#E7806F; --red-soft:#40211C; --yellow:#E2C04A; --yellow-soft:#3A3217; --green:#63BE8A; --green-soft:#1B3527; --blue:#79ABE0; --blue-soft:#1C2F45;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0E151B; --surface:#16202A; --surface-2:#1B2733; --ink:#E3EAF0; --muted:#9BACBC; --line:#2C3B48; --line-2:#233140;
+  --accent:#6CB0DC; --accent-ink:#0E151B; --accent-soft:#1D3446;
+  --signal:#E3AA4E; --signal-soft:#3A2D16;
+  --red:#E7806F; --red-soft:#40211C; --yellow:#E2C04A; --yellow-soft:#3A3217; --green:#63BE8A; --green-soft:#1B3527; --blue:#79ABE0; --blue-soft:#1C2F45;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.55;padding-inline:16px;padding-block:0 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,50px);letter-spacing:.2px}
+h2{font-size:clamp(24px,3.2vw,32px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:24px 4px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.brand .eyebrow{color:var(--signal)}
+.toplink{font-family:var(--f-mono);font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:6px}
+.toplink:hover{border-color:var(--accent)}
+
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:6px;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:6px 11px;font-size:14px}
+
+/* inicio */
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.intro{grid-template-columns:1fr}}
+.lead{max-width:62ch;color:var(--muted);font-size:16.5px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.modes{grid-template-columns:1fr}}
+.mode{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer}
+.mode:hover{border-color:var(--accent)}
+.mode.main{grid-column:1/-1;border-color:var(--accent);background:var(--accent-soft)}
+.mode .mt{font-family:var(--f-display);font-size:24px;font-weight:600;line-height:1.1}
+.mode .md{font-size:14px;color:var(--muted)}
+.mode .mr{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.mode .mr b{color:var(--signal);font-weight:500}
+.rules{padding:18px;display:flex;flex-direction:column;gap:12px}
+.rules ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.rules li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;font-size:14.5px;align-items:baseline}
+.rules li .k{font-family:var(--f-mono);font-size:12.5px;color:var(--accent);font-weight:500}
+
+/* HUD */
+.hud{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud-row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+.stats{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+.st .l{font-family:var(--f-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.st .v{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.st .v small{font-size:15px;color:var(--signal);font-weight:600;margin-left:4px}
+.pallets{display:flex;gap:6px;align-items:center;height:28px}
+.pallet{width:26px;height:22px;display:block}
+.pallet rect{fill:var(--accent)}
+.pallet .base{fill:var(--muted)}
+.pallet.lost rect{fill:var(--line)}
+.pallet.lost .x{stroke:var(--red);stroke-width:2.5}
+.pallet .x{stroke:transparent}
+.cal{display:grid;gap:4px}
+.lanes{display:grid;gap:4px}
+.lane-lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.months{display:grid;gap:4px}
+.mo{font-family:var(--f-mono);font-size:11.5px;text-align:center;padding:5px 0;border-radius:4px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted)}
+.mo.cur{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:500}
+.mo.ok{background:var(--green-soft);color:var(--green);border-color:transparent}
+.mo.miss{background:var(--red-soft);color:var(--red);border-color:transparent}
+
+/* reto */
+.card{padding:22px;display:flex;flex-direction:column;gap:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-family:var(--f-mono);font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.tag.kind{background:var(--signal-soft);color:var(--signal);border-color:transparent;letter-spacing:1px;text-transform:uppercase}
+.tag.step{color:var(--accent);border-color:var(--accent)}
+.q-body{font-size:16.5px;max-width:70ch;display:flex;flex-direction:column;gap:12px}
+.q-body b{font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line-2);border-radius:8px;max-width:100%}
+table.tbl{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.tbl th,table.tbl td{padding:6px 10px;border-bottom:1px solid var(--line-2);text-align:right;white-space:nowrap}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left}
+table.tbl thead th{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);font-weight:500;background:var(--surface-2)}
+.ref{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;line-height:1.6}
+.spark{width:100%;height:70px;display:block}
+.spark .ln{fill:none;stroke:var(--accent);stroke-width:1.8}
+.spark .ar{fill:var(--accent-soft)}
+.spark .gd{stroke:var(--line-2);stroke-width:1}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.kv div{border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;background:var(--surface-2)}
+.kv .l{font-size:12px;color:var(--muted)}
+.kv .v{font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+
+.answer{display:flex;flex-direction:column;gap:12px}
+.numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.numin{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--surface-2);overflow:hidden;max-width:100%}
+.numin input{font-family:var(--f-mono);font-size:20px;border:0;background:transparent;color:var(--ink);padding:8px 12px;width:170px;min-width:0}
+.numin input:focus{outline:none}
+.numin:focus-within{border-color:var(--accent)}
+.numin .u{font-family:var(--f-mono);font-size:14px;color:var(--muted);padding-right:12px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .lt{font-family:var(--f-mono);font-size:12.5px;width:24px;height:24px;border-radius:5px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] .lt{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{cursor:default}
+.sem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.sem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sem .opt{grid-template-columns:1fr;justify-items:center;font-family:var(--f-display);font-size:19px;font-weight:600;padding:12px 8px}
+.sem .opt .lt{display:none}
+.sem .opt::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c)}
+.mx{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:6px;max-width:460px}
+.mx .h{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:grid;place-items:center}
+.mx .opt{grid-template-columns:1fr;justify-items:center;font-family:var(--f-display);font-size:22px;font-weight:600;padding:12px 4px}
+.mx .opt .lt{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hintbox{font-family:var(--f-mono);font-size:14px;border:1px solid var(--signal);background:var(--signal-soft);border-radius:8px;padding:8px 12px}
+.err{font-size:13.5px;color:var(--red)}
+
+.fb{border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;border:1.5px solid}
+.fb.ok{border-color:var(--green);background:var(--green-soft)}
+.fb.no{border-color:var(--red);background:var(--red-soft)}
+.fb .fh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.fb .fh h3{font-size:22px}
+.fb.ok .fh h3{color:var(--green)}
+.fb.no .fh h3{color:var(--red)}
+.fb .pts{font-family:var(--f-mono);font-size:13px}
+.fb .ex{max-width:72ch;font-size:15px}
+.fb .fx{font-family:var(--f-mono);font-size:13.5px;background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;overflow-x:auto;white-space:pre-wrap}
+.fb .study{font-size:13.5px}
+
+/* resumen */
+.end{padding:24px;display:flex;flex-direction:column;gap:20px}
+.grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:560px){.grade{grid-template-columns:1fr}}
+.grade .big{font-family:var(--f-display);font-size:64px;font-weight:700;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px}
+@media (max-width:520px){.bar{grid-template-columns:110px minmax(0,1fr) 48px}}
+.bar .tr{height:12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line-2);overflow:hidden}
+.bar .fl{height:100%;background:var(--accent);border-radius:99px}
+.bar .n{font-family:var(--f-mono);font-size:12.5px;text-align:right}
+.miss-list{display:flex;flex-direction:column;gap:8px}
+.miss-item{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;background:var(--surface-2);font-size:14px}
+.miss-item .c{font-family:var(--f-mono);color:var(--accent);font-size:13px}
+@media (prefers-reduced-motion:no-preference){
+  .fb{animation:rise .25s ease-out}
+  @keyframes rise{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Biblioteca de cadena de suministro · Juego</span>
+      <h1>Año de Planeación</h1>
+    </div>
+    <a class="toplink" href="../../rutas/logistica/index.html" target="_blank" rel="noopener">Abrir la Ruta de Logística ↗</a>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const SKU={"SKU-101": ["Café molido tradicional 500 g", [6085, 5071, 5237, 5960, 6089, 6213, 5572, 6182, 6126, 6397, 5123, 5879, 6968, 7156, 7551, 5948, 6133, 5471, 6451, 7003, 5742, 5803, 6503, 7671, 6448, 5846, 5781, 5871, 5682, 8128, 7528, 7526, 5974, 7171, 5846, 6483, 5759, 6768, 7520, 6819, 5664, 6992, 7646, 6384]], "SKU-102": ["Chocolate de mesa 250 g", [2258, 2240, 2253, 2202, 2469, 3923, 2178, 1644, 2224, 1973, 2317, 3842, 2204, 2227, 2269, 1886, 2329, 3596, 2369, 1792, 1828, 1829, 2063, 3328, 1778, 2005, 2002, 1626, 1993, 3264, 1806, 1707, 1910, 1801, 2098, 2751, 1689, 1759, 1651, 1686, 1845, 2795, 1793, 1627]], "SKU-103": ["Vino de frutas 750 ml", [2079, 1524, 1916, 1704, 1506, 2564, 1418, 1738, 1481, 1790, 1908, 3272, 1674, 1256, 1168, 1700, 1568, 2500, 1357, 2012, 1539, 1670, 1839, 2415, 1532, 2374, 1387, 1397, 1621, 2529, 1961, 1602, 1584, 2321, 2168, 3587, 1576, 1331, 1907, 2185, 1678, 2406, 1553, 1090]], "SKU-104": ["Galletas surtidas 300 g", [2039, 3472, 4353, 3619, 2992, 2379, 2744, 3267, 3648, 2142, 3551, 3234, 2727, 3119, 3194, 4465, 3600, 4230, 2965, 3438, 2627, 3392, 3357, 2696, 3207, 4138, 2832, 3424, 3276, 2855, 3600, 2339, 3403, 2891, 2521, 3482, 2994, 2863, 2683, 2378, 2828, 2566, 3271, 3404]], "SKU-105": ["Ancheta navideña", [22, 34, 54, 46, 86, 71, 52, 42, 114, 73, 126, 406, 31, 30, 56, 50, 95, 88, 36, 42, 134, 76, 164, 365, 31, 37, 54, 39, 95, 67, 48, 49, 133, 93, 124, 383, 36, 39, 34, 52, 86, 67, 41, 31]], "SKU-106": ["Ancheta empresarial", [15, 18, 27, 27, 43, 32, 8, 27, 86, 55, 66, 210, 18, 23, 29, 51, 66, 34, 18, 35, 64, 23, 83, 275, 15, 22, 33, 20, 73, 65, 25, 36, 73, 35, 92, 269, 21, 29, 49, 25, 21, 56, 28, 22]], "SKU-107": ["Panela pulverizada 1 kg", [1205, 1215, 1474, 1593, 1407, 1319, 1741, 1534, 1626, 1334, 1284, 1331, 1363, 1301, 1159, 1381, 1570, 1340, 1292, 1446, 1919, 1613, 1612, 1276, 1646, 1516, 1892, 1390, 1378, 1372, 1452, 1333, 1664, 1642, 1289, 1030, 1354, 1630, 1089, 1487, 1422, 1347, 1309, 1402]], "SKU-108": ["Lonchera escolar surtida", [1479, 1091, 712, 640, 585, 748, 1108, 746, 595, 667, 507, 839, 1261, 908, 642, 631, 546, 642, 1089, 930, 836, 628, 644, 911, 1398, 856, 695, 565, 927, 700, 1184, 743, 790, 726, 594, 833, 1397, 1278, 761, 704, 786, 650, 1026, 1055]], "SKU-109": ["Granola con frutos secos 400 g", [422, 452, 476, 485, 446, 509, 549, 617, 600, 622, 600, 651, 675, 738, 739, 828, 853, 884, 868, 798, 800, 760, 755, 882, 1089, 922, 874, 1038, 1080, 1037, 996, 1173, 1016, 1259, 1110, 1386, 1286, 1270, 1039, 1219, 1169, 1205, 1192, 1375]], "SKU-110": ["Té frío en polvo 1 kg", [1125, 1544, 1857, 1314, 1181, 1239, 1159, 1314, 1328, 1350, 1448, 1140, 1561, 1340, 1349, 1335, 1187, 1239, 1512, 1497, 1218, 1092, 1907, 1057, 1226, 1205, 971, 981, 1229, 1180, 1314, 1509, 1408, 1212, 1046, 1452, 1323, 1358, 1347, 1199, 1419, 998, 910, 1221]], "SKU-111": ["Bebida vegetal 1 L", [0, 0, 0, 0, 0, 0, 724, 713, 981, 1025, 786, 870, 922, 903, 847, 1136, 875, 1017, 1214, 1021, 969, 1281, 1030, 1105, 1281, 1199, 1012, 1249, 998, 1239, 1060, 757, 1219, 1160, 1174, 1058, 1257, 946, 1115, 1266, 1193, 1211, 1296, 1281]], "SKU-112": ["Barra de cereal sin azúcar", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 159, 168, 188, 205]], "SKU-113": ["Salsa artesanal 200 g", [73, 109, 169, 58, 201, 418, 223, 293, 252, 122, 11, 139, 27, 214, 0, 187, 251, 153, 0, 114, 266, 246, 335, 261, 265, 61, 221, 240, 301, 130, 225, 208, 201, 130, 174, 162, 245, 216, 158, 234, 7, 193, 243, 135]], "SKU-114": ["Miel de abejas 330 g", [592, 470, 425, 619, 473, 614, 720, 739, 559, 630, 619, 502, 500, 379, 457, 436, 676, 484, 529, 348, 594, 826, 661, 887, 885, 535, 668, 442, 610, 797, 540, 408, 362, 512, 728, 521, 389, 527, 737, 706, 607, 792, 728, 665]]};
+
+/* ===================================================== utilidades */
+const ATLAS = "../../rutas/logistica/index.html";
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESL = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MODN = {pronostico:"Pronóstico", demanda:"Gestión de la demanda", materiales:"Materiales (MRP y DDMRP)"};
+const MODS = {pronostico:"01", demanda:"02", materiales:"03"};
+const STEP = {
+ p1:"Reunir la historia",p2:"Limpiar los datos",p3:"Diagnosticar el patrón",p4:"Elegir métodos candidatos",p5:"Pronóstico a un paso",p6:"Optimizar los parámetros",p7:"Medir el error",p8:"Seleccionar el método",p9:"Proyectar el horizonte",
+ d1:"Recibir el pronóstico estadístico",d2:"Segmentar ABC-XYZ",d3:"Enriquecer con información comercial",d4:"Consenso S&OP",d5:"Integrar los pedidos firmes",d6:"Prometer pedidos (ATP)",d7:"Monitorear el plan",
+ m1:"Reunir las entradas",m2:"Parámetros de inventario",m3:"Explotar la lista de materiales",m4:"Netear",m5:"Dimensionar el lote",m6:"Desfasar por el lead time",m7:"Proyectar el inventario",m8:"Emitir órdenes y excepciones",
+ b1:"Posicionar los buffers",b2:"Calcular el perfil",b3:"Dimensionar las zonas",b4:"Ajustar dinámicamente",b5:"Flujo neto y ordenar",b6:"Ejecutar con semáforo"
+};
+const R = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P = a=>a[Math.floor(Math.random()*a.length)];
+const R10 = (a,b)=>R(Math.ceil(a/10),Math.floor(b/10))*10;
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nf = (x,d=0)=>Number(x).toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn = (x,d=1)=>(x>0?"+":"")+nf(x,d);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function parseNum(s){
+  s=String(s).trim().replace(/\s|%|u\b/gi,"").replace(/[−–]/g,"-");
+  if(!s) return NaN;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,"");
+  return Number(s);
+}
+function tblHtml(head,rows){
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function sparkSvg(v){
+  const W=300,H=64,mx=Math.max(...v)||1,n=v.length;
+  const pts=v.map((y,i)=>[(n===1?W/2:i*W/(n-1)),H-4-(y/mx)*(H-10)]);
+  const line=pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line class="gd" x1="0" x2="${W}" y1="${H-4}" y2="${H-4}"/><polygon class="ar" points="0,${H-4} ${line} ${W},${H-4}"/><polyline class="ln" vector-effect="non-scaling-stroke" points="${line}"/></svg>`;
+}
+
+/* ===================================================== diagnóstico de series */
+function diagnose(vals, startIdx){
+  const n=vals.length, m=vals.reduce((a,b)=>a+b,0)/n;
+  const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-m)**2,0)/n);
+  const mt=(n+1)/2; let sxy=0,sxx=0,syy=0;
+  vals.forEach((y,i)=>{sxy+=(i+1-mt)*(y-m);sxx+=(i+1-mt)**2;syy+=(y-m)**2});
+  const slope=sxx?sxy/sxx:0, r2=(sxx&&syy)?sxy*sxy/(sxx*syy):0;
+  const by={}; vals.forEach((y,i)=>{const k=(startIdx+i)%12;(by[k]=by[k]||[]).push(y)});
+  let ie=0,ieM=0; for(const k in by){const v=by[k].reduce((a,b)=>a+b,0)/by[k].length/(m||1); if(v>ie){ie=v;ieM=+k}}
+  const pos=vals.filter(x=>x>0).length, adi=pos?n/pos:99;
+  let cls;
+  if(n<12) cls=4; else if(adi>=1.32) cls=3; else if(r2>=0.7) cls=1; else if(ie>=1.3) cls=2; else cls=0;
+  return {n,cv:sd/(m||1),slope,r2,ie,ieM,adi,cls,mean:m};
+}
+const DIAG_OPTS=["Estable → SES o MA6","Tendencia → Holt amortiguado o regresión","Estacional → Holt-Winters","Intermitente → Croston o SBA","Historia corta → promedio simple o SES con α fijo"];
+
+/* ===================================================== generadores: PRONÓSTICO */
+const GEN = {pronostico:[], demanda:[], materiales:[]};
+const C = {pronostico:[], demanda:[], materiales:[]};
+
+GEN.pronostico.push(function ses(){
+  const a=P([0.1,0.2,0.3,0.4]), D=R10(900,2600), F=R10(900,2600), ans=a*D+(1-a)*F;
+  return {mod:"pronostico",step:"p5",kind:"Calcula",title:"El SES del próximo mes",
+    body:`<p>En agosto vendiste <b>${nf(D)}</b> unidades del chocolate de mesa, y para agosto tu pronóstico era <b>${nf(F)}</b>.</p><p>Con α = <b>${nf(a,1)}</b>, ¿cuánto pronostica el suavizamiento exponencial simple para septiembre?</p>`,
+    num:{ans,tol:1.5,unit:"u"}, hint:"F(t) = α·D(t−1) + (1−α)·F(t−1)",
+    explain:`SES mezcla la venta real con lo que ya pronosticabas. α es cuánto le crees a la venta nueva.`,
+    calc:`F(sep) = ${nf(a,1)} × ${nf(D)} + ${nf(1-a,1)} × ${nf(F)} = ${nf(ans,0)}`};
+});
+
+function errTable(nm, bias, noise){
+  const ms=MES.slice(nm===6?2:4,8), D=[],F=[];
+  ms.forEach(()=>{const d=R10(900,1600);D.push(d);F.push(Math.round(d*(1+bias+(Math.random()*2-1)*noise)/10)*10)});
+  return {ms,D,F};
+}
+GEN.pronostico.push(function wape(){
+  const {ms,D,F}=errTable(4,(Math.random()*.16-.08),.22);
+  const sD=D.reduce((a,b)=>a+b), sA=D.reduce((a,d,i)=>a+Math.abs(d-F[i]),0), ans=sA/sD*100;
+  return {mod:"pronostico",step:"p7",kind:"Calcula",title:"¿Qué tan lejos quedó el pronóstico?",
+    body:`<p>Este es el pronóstico a un paso de la miel de abejas frente a la venta real. Calcula el <b>WAPE</b> de los cuatro meses.</p>${tblHtml(["Mes","Real","Pronóstico"],ms.map((m,i)=>[m,nf(D[i]),nf(F[i])]))}`,
+    num:{ans,tol:0.3,unit:"%"}, hint:"WAPE = Σ|D − F| / ΣD",
+    explain:`De todo lo vendido, en ese porcentaje te equivocaste. El WAPE aguanta meses en cero; el MAPE no.`,
+    calc:`Σ|D − F| = ${D.map((d,i)=>nf(Math.abs(d-F[i]))).join(" + ")} = ${nf(sA)}\nΣD = ${nf(sD)}\nWAPE = ${nf(sA)} / ${nf(sD)} = ${nf(ans,1)}%`};
+});
+GEN.pronostico.push(function sesgo(){
+  const b=P([-1,1])*(0.05+Math.random()*.1);
+  const {ms,D,F}=errTable(4,b,.06);
+  const sD=D.reduce((a,x)=>a+x), sF=F.reduce((a,x)=>a+x), ans=(sF-sD)/sD*100;
+  return {mod:"pronostico",step:"p7",kind:"Calcula",title:"¿Hacia dónde se equivoca?",
+    body:`<p>Calcula el <b>sesgo</b> del pronóstico de la lonchera escolar en estos cuatro meses. Escribe el signo si es negativo.</p>${tblHtml(["Mes","Real","Pronóstico"],ms.map((m,i)=>[m,nf(D[i]),nf(F[i])]))}`,
+    num:{ans,tol:0.3,unit:"%"}, hint:"Sesgo = Σ(F − D) / ΣD",
+    explain:ans>0?`Sesgo positivo: pronosticas de más. El riesgo es llenar la bodega.`:`Sesgo negativo: pronosticas de menos. El riesgo son los agotados.`,
+    calc:`ΣF = ${nf(sF)} · ΣD = ${nf(sD)}\nSesgo = (${nf(sF)} − ${nf(sD)}) / ${nf(sD)} = ${sgn(ans)}%`};
+});
+GEN.pronostico.push(function ts(){
+  const b=P([-.12,-.07,.07,.12,.02]);
+  const {ms,D,F}=errTable(6,b,.08);
+  const e=D.map((d,i)=>d-F[i]), mad=e.reduce((a,x)=>a+Math.abs(x),0)/e.length, se=e.reduce((a,x)=>a+x,0), ans=mad?se/mad:0;
+  return {mod:"pronostico",step:"p7",kind:"Calcula",title:"La alarma del tracking signal",
+    body:`<p>Seis meses del té frío en polvo. Calcula el <b>tracking signal</b> con una decimal (con signo).</p>${tblHtml(["Mes","Real","Pronóstico","D − F"],ms.map((m,i)=>[m,nf(D[i]),nf(F[i]),sgn(e[i],0)]))}`,
+    num:{ans,tol:0.12,unit:""}, hint:"TS = Σ(D − F) / MAD · MAD = PROMEDIO(|D − F|)",
+    explain:`${Math.abs(ans)>4?"Está fuera de ±4: el sesgo ya es sistemático y hay que revisar el modelo.":"Está dentro de ±4: todavía no hay alarma."} El tracking signal va con signo; con valor absoluto nunca detectaría el sesgo.`,
+    calc:`Σ(D − F) = ${sgn(se,0)}\nMAD = ${nf(e.reduce((a,x)=>a+Math.abs(x),0))} / 6 = ${nf(mad,1)}\nTS = ${sgn(se,0)} / ${nf(mad,1)} = ${sgn(ans,2)}`};
+});
+GEN.pronostico.push(function holt(){
+  const L=R10(1200,2200), T=P([-1,1])*R(8,40), h=R(2,4), ans=L+h*T, mo=MESL[7+h];
+  return {mod:"pronostico",step:"p9",kind:"Calcula",title:"Proyectar con Holt",
+    body:`<p>Al cierre de agosto, el modelo de Holt del chocolate de mesa tiene nivel <b>L = ${nf(L)}</b> y tendencia <b>T = ${sgn(T,0)}</b> unidades por mes.</p><p>¿Cuál es el pronóstico para <b>${mo}</b> (h = ${h})?</p>`,
+    num:{ans,tol:1,unit:"u"}, hint:"F(t+h) = L(t) + h·T(t)",
+    explain:`Holt proyecta el nivel actual más h meses de tendencia. SES, en cambio, daría el mismo número todos los meses.`,
+    calc:`F(${mo}) = ${nf(L)} + ${h} × (${sgn(T,0)}) = ${nf(ans)}`};
+});
+GEN.pronostico.push(function ie(){
+  const avg=R10(1400,2400), base=avg*(1.2+Math.random()*.6), v=[0,0,0].map(()=>Math.round(base*(0.9+Math.random()*.2)/10)*10);
+  const ans=(v[0]+v[1]+v[2])/3/avg;
+  return {mod:"pronostico",step:"p3",kind:"Calcula",title:"El peso de diciembre",
+    body:`<p>El vino de frutas vendió en diciembre: <b>${nf(v[0])}</b> (2023), <b>${nf(v[1])}</b> (2024) y <b>${nf(v[2])}</b> (2025). Su promedio general mensual es <b>${nf(avg)}</b>.</p><p>¿Cuál es el <b>índice estacional</b> de diciembre? (dos decimales)</p>`,
+    num:{ans,tol:0.02,unit:""}, hint:"IE(mes) = promedio del mes / promedio general",
+    explain:`Un índice de ${nf(ans,2)} quiere decir que diciembre vende ${nf((ans-1)*100,0)}% más que un mes normal. Con 1,30 o más, el SKU se trata como estacional.`,
+    calc:`Promedio de diciembre = ${nf((v[0]+v[1]+v[2])/3,1)}\nIE = ${nf((v[0]+v[1]+v[2])/3,1)} / ${nf(avg)} = ${nf(ans,2)}`};
+});
+GEN.pronostico.push(function pars(){
+  const all=["Naive","MA6","SES","Regresión","Holt","Holt-Winters"];
+  const pick=[0,...shuffle([1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b)];
+  const names=pick.map(i=>all[i]);
+  let w=names.map((_,i)=>i===0?+(26+Math.random()*8).toFixed(1):+(13+Math.random()*9).toFixed(1));
+  let best=1; for(let i=1;i<w.length;i++) if(w[i]<w[best]) best=i;
+  if(Math.random()<.6 && best>1){ const j=R(1,best-1); w[j]=+(w[best]+0.2+Math.random()*.7).toFixed(1); }
+  let mn=Math.min(...w), ans=w.findIndex(x=>x<=mn+1+1e-9);
+  const bi=w.indexOf(mn);
+  return {mod:"pronostico",step:"p8",kind:"Decide",title:"¿Qué método recomiendas?",
+    body:`<p>Estos son los WAPE de las galletas surtidas, medidos en los mismos meses. Los métodos están en orden de simplicidad.</p>${tblHtml(["Método","WAPE"],names.map((n,i)=>[n,nf(w[i],1)+"%"]))}<p>¿Cuál recomiendas al comité?</p>`,
+    mc:{opts:names,ok:ans,fixed:true}, hint:"Elige el más simple que quede a 1 punto o menos del mejor.",
+    explain:ans===bi?`${names[ans]} tiene el menor error y ningún método más simple queda a menos de 1 punto.`:`${names[bi]} tiene el menor WAPE (${nf(mn,1)}%), pero ${names[ans]} queda a ${nf(w[ans]-mn,1)} puntos y es más simple. Diferencias de menos de 1 punto suelen ser ruido.`,
+    calc:`Regla: WAPE(simple) ≤ WAPE(mejor) + 1 pp → ${nf(w[ans],1)}% ≤ ${nf(mn,1)}% + 1`};
+});
+function diagGen(){
+  let name,vals,start,real=Math.random()<.55;
+  if(real){
+    const ok=Object.keys(SKU).filter(k=>!["SKU-112"].includes(k));
+    const k=P(ok), s=SKU[k][1]; start=s.findIndex(x=>x>0); vals=s.slice(start); name=`${k} · ${SKU[k][0]}`;
+  } else {
+    const t=P(["trend","trend","inter","stable"]); start=0; const n=36; vals=[];
+    if(t==="trend"){const b0=R(300,700),b1=R(12,30);for(let i=0;i<n;i++)vals.push(Math.max(0,Math.round(b0+b1*i+(Math.random()*2-1)*b1*4)));name="REP-01 · Banda de transmisión (repuesto)";}
+    if(t==="inter"){for(let i=0;i<n;i++)vals.push(Math.random()<.45?R(4,30):0);name="REP-02 · Sensor de temperatura (repuesto)";}
+    if(t==="stable"){const m=R(400,900);for(let i=0;i<n;i++)vals.push(Math.round(m*(1+(Math.random()*2-1)*.15)));name="REP-03 · Filtro de aire (repuesto)";}
+  }
+  const d=diagnose(vals,start);
+  if(real && Math.abs(d.ie-1.3)<.05) return diagGen();
+  const why=[
+    `Tiene 12 meses o más, ADI menor a 1,32, R² de ${nf(d.r2,2)} (menor a 0,7) y el mayor índice es ${nf(d.ie,2)} (menor a 1,30): no hay patrón que proyectar, solo ruido que suavizar.`,
+    `El R² de ${nf(d.r2,2)} es 0,7 o más: la pendiente de ${sgn(d.slope,1)} u/mes es una tendencia real y conviene un método que la proyecte.`,
+    `R² de ${nf(d.r2,2)}: la pendiente no es confiable. Pero ${MESL[d.ieM]} tiene índice ${nf(d.ie,2)} (1,30 o más): hay un mes que siempre es alto y solo un método estacional lo anticipa.`,
+    `El ADI es ${nf(d.adi,2)} (1,32 o más): hay muchos meses en cero. Tamaño e intervalo se pronostican por separado.`,
+    `Solo hay ${d.n} meses desde el lanzamiento. Con menos de 12 no se mide estacionalidad y optimizar parámetros se sobreajusta.`][d.cls];
+  return {mod:"pronostico",step:"p4",kind:"Diagnostica",title:"¿Qué método le pones a este SKU?",
+    body:`<p><b>${esc(name)}</b>${real?" · tu historia real, desde el lanzamiento hasta ago-26":" · serie de práctica"}</p>${sparkSvg(vals)}<div class="kv"><div><span class="l">Meses</span><div class="v">${d.n}</div></div><div><span class="l">CV</span><div class="v">${nf(d.cv,2)}</div></div><div><span class="l">Pendiente</span><div class="v">${sgn(d.slope,1)}</div></div><div><span class="l">R²</span><div class="v">${nf(d.r2,2)}</div></div><div><span class="l">Mayor IE (${MES[d.ieM]})</span><div class="v">${nf(d.ie,2)}</div></div><div><span class="l">ADI</span><div class="v">${nf(d.adi,2)}</div></div></div>`,
+    mc:{opts:DIAG_OPTS,ok:d.cls,fixed:true}, hint:"Orden: historia < 12 → corta · ADI ≥ 1,32 → intermitente · R² ≥ 0,7 → tendencia · IE ≥ 1,30 → estacional · si no, estable",
+    explain:why, calc:`CV = σ/promedio · R² = COEFICIENTE.R2 · IE = prom. del mes / prom. general · ADI = n / n(D > 0)`};
+}
+GEN.pronostico.push(diagGen, diagGen);
+
+/* ===================================================== generadores: DEMANDA */
+GEN.demanda.push(function consumo(){
+  const F=R10(1300,2000), up=Math.random()<.5, Pd=up?F+R10(60,400):F-R10(300,900), abierto=!up&&Math.random()<.5;
+  const ans=abierto?Math.max(0,F-Pd):Math.max(F,Pd);
+  return {mod:"demanda",step:"d5",kind:"Calcula",title:abierto?"¿Cuánto queda por vender?":"¿Con qué número planeas?",
+    body:`<p>Para septiembre, el pronóstico del vino de frutas es <b>${nf(F)}</b> unidades y ya hay <b>${nf(Pd)}</b> en pedidos firmes.</p><p>${abierto?"¿Cuál es el <b>pronóstico abierto</b>, lo que todavía falta por venderse?":"¿Con cuántas unidades se planea la demanda de septiembre?"}</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:abierto?"Abierto = MAX(0; Pronóstico − Pedidos)":"Demanda(t) = MAX(Pronóstico(t); Pedidos(t))",
+    explain:abierto?`Los pedidos van consumiendo el pronóstico. Lo que queda son las ventas que se esperan pero aún no se han pedido.`:`El pronóstico se consume con los pedidos: se toma el mayor. Sumarlos contaría dos veces la misma demanda.`,
+    calc:abierto?`MAX(0; ${nf(F)} − ${nf(Pd)}) = ${nf(ans)}`:`MAX(${nf(F)}; ${nf(Pd)}) = ${nf(ans)}`};
+});
+GEN.demanda.push(function atp(){
+  const inv=R10(200,500), rec=P([0,0,R10(50,150)]), p1=R10(60,Math.min(220,inv-40)), p2=R10(30,Math.max(40,inv+rec-p1-20)), ans=inv+rec-p1-p2;
+  return {mod:"demanda",step:"d6",kind:"Calcula",title:"¿Cuánto puedes prometer?",
+    body:`<p>Llega un cliente nuevo pidiendo la ancheta empresarial. Tu situación:</p>${tblHtml(["Concepto","Unidades"],[["Inventario inicial",nf(inv)],["Recepción en la semana 1",nf(rec)],["Pedidos comprometidos semana 1",nf(p1)],["Pedidos comprometidos semana 2",nf(p2)],["Próxima recepción","semana 3"]])}<p>¿Cuántas unidades puedes prometer <b>antes de la semana 3</b> (ATP)?</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:"ATP₁ = Inventario + Recepción₁ − Pedidos hasta la próxima recepción",
+    explain:`Prometer contra el inventario total sin descontar lo comprometido genera pedidos que no se cumplen y golpea el OTIF.`,
+    calc:`ATP = ${nf(inv)} + ${nf(rec)} − (${nf(p1)} + ${nf(p2)}) = ${nf(ans)}`};
+});
+GEN.demanda.push(function abc(){
+  const ai=R(0,2), xi=R(0,2);
+  const acc=[R(15,74),R(83,93),R(97,100)][ai], cv=[+(0.1+Math.random()*.33).toFixed(2),+(0.56+Math.random()*.38).toFixed(2),+(1.08+Math.random()*.6).toFixed(2)][xi];
+  const opts=[]; ["A","B","C"].forEach(a=>["X","Y","Z"].forEach(x=>opts.push(a+x)));
+  const pol={AX:"se automatiza",AY:"se revisa con frecuencia",AZ:"necesita revisión manual y más stock",BX:"política estándar",BY:"política estándar con más protección",BZ:"revisión periódica y cuidado con el stock",CX:"reposición simple, poca atención",CY:"reposición simple con revisión",CZ:"quizá no debería tener inventario"};
+  const ok=ai*3+xi, code=opts[ok];
+  return {mod:"demanda",step:"d2",kind:"Clasifica",title:"¿En qué celda de la matriz cae?",
+    body:`<p>En el Pareto de valor, este SKU llega al <b>${acc}%</b> acumulado. Su CV mensual es <b>${nf(cv,2)}</b>.</p><p>Toca la celda de la matriz ABC-XYZ.</p>`,
+    mc:{opts,ok,fixed:true,matrix:true}, hint:"A ≤ 80% · B ≤ 95% · C resto · X: CV < 0,5 · Y: 0,5–1,0 · Z: > 1,0",
+    explain:`Es <b>${code}</b>: ${pol[code]}. Ojo: el DDMRP usa otros cortes de CV (0,25 y 0,5) para el factor de variabilidad.`,
+    calc:`${acc}% → ${code[0]} · CV ${nf(cv,2)} → ${code[1]}`};
+});
+GEN.demanda.push(function fva(){
+  const wb=+(14+Math.random()*16).toFixed(1), wa=+(wb+(Math.random()*12-7)).toFixed(1), ans=+(wb-wa).toFixed(1);
+  return {mod:"demanda",step:"d4",kind:"Calcula",title:"¿El ajuste comercial ayudó?",
+    body:`<p>Para Amor y Amistad, comercial subió el pronóstico de la ancheta empresarial. Al cierre, el WAPE de la base estadística fue <b>${nf(wb,1)}%</b> y el del plan ajustado <b>${nf(wa,1)}%</b>.</p><p>¿Cuál es el <b>FVA</b> del ajuste, en puntos porcentuales? (con signo)</p>`,
+    num:{ans,tol:0.15,unit:"pp"}, hint:"FVA = WAPE(base) − WAPE(ajustado)",
+    explain:ans>0?`Positivo: el ajuste mejoró el pronóstico. Vale la pena repetirlo.`:ans<0?`Negativo: el ajuste empeoró el error. La próxima vez se modera.`:`Cero: el ajuste no cambió el error.`,
+    calc:`FVA = ${nf(wb,1)} − ${nf(wa,1)} = ${sgn(ans)} pp`};
+});
+GEN.demanda.push(function rango(){
+  const F=R10(800,2400), W=R(10,45), up=Math.random()<.5, ans=F*(1+(up?1:-1)*W/100);
+  return {mod:"demanda",step:"d1",kind:"Calcula",title:"El rango esperado",
+    body:`<p>El pronóstico de octubre de la salsa artesanal es <b>${nf(F)}</b> unidades y su WAPE histórico es <b>${W}%</b>.</p><p>¿Cuál es el límite <b>${up?"superior":"inferior"}</b> del rango esperado?</p>`,
+    num:{ans,tol:1,unit:"u"}, hint:"Rango ≈ F ± WAPE × F",
+    explain:`Un pronóstico sin su error es una cifra sin contexto: ${nf(F)} con ${W}% de error no se gestiona igual que con 10%.`,
+    calc:`${nf(F)} × (1 ${up?"+":"−"} ${nf(W/100,2)}) = ${nf(ans)}`};
+});
+GEN.demanda.push(function ajuste(){
+  const B=R10(900,2400), pc=P([-12,-10,-8,8,10,12,15,18,20]), ans=B*(1+pc/100);
+  const ev=pc>0?P(["una promoción 2×1 en octubre","la temporada de Amor y Amistad","el lanzamiento de la edición 2"]):P(["un alza de precio del 9%","la salida de un distribuidor","un recorte del catálogo"]);
+  return {mod:"demanda",step:"d3",kind:"Calcula",title:"Ajuste documentado",
+    body:`<p>La base estadística del mes es <b>${nf(B)}</b> unidades. Comercial reporta ${ev} y acuerda un ajuste de <b>${sgn(pc,0)}%</b>.</p><p>¿Cuál es el plan ajustado?</p>`,
+    num:{ans,tol:1,unit:"u"}, hint:"Plan = Base × Factor · Factor = 1 + % de ajuste",
+    explain:`Cada ajuste va con su razón y su dueño. Guardar la base y el ajustado por separado es lo que permite calcular el FVA después.`,
+    calc:`${nf(B)} × ${nf(1+pc/100,2)} = ${nf(ans)}`};
+});
+GEN.demanda.push(function cumpl(){
+  const plan=R10(1000,2400), real=Math.round(plan*(0.75+Math.random()*.5)/10)*10, ans=real/plan*100;
+  return {mod:"demanda",step:"d7",kind:"Calcula",title:"Cumplimiento del plan",
+    body:`<p>El plan de demanda aprobado en S&OP para el café molido en agosto fue <b>${nf(plan)}</b> y la venta real fue <b>${nf(real)}</b>.</p><p>¿Cuál es el cumplimiento del plan?</p>`,
+    num:{ans,tol:0.3,unit:"%"}, hint:"Cumplimiento = Real / Plan",
+    explain:`Un mes aislado no dice mucho. Si el cumplimiento se aleja del 100% varios meses en la misma dirección, el tracking signal lo va a marcar.`,
+    calc:`${nf(real)} / ${nf(plan)} = ${nf(ans,1)}%`};
+});
+
+/* ===================================================== generadores: MATERIALES */
+const ZT=[[90,1.28],[95,1.65],[98,2.05],[99,2.33]];
+GEN.materiales.push(function ss(){
+  const [ns,z]=P(ZT), s=R10(150,500), lt=P([0.5,1,1.5,2]), ans=z*s*Math.sqrt(lt);
+  return {mod:"materiales",step:"m2",kind:"Calcula",title:"Stock de seguridad",
+    body:`<p>El repuesto tiene una desviación de la demanda de <b>${nf(s)}</b> u/mes y el proveedor tarda <b>${nf(lt,1)}</b> meses. Quieres un nivel de servicio de <b>${ns}%</b> (Z = ${nf(z,2)}).</p><p>¿Cuánto stock de seguridad necesitas?</p>`,
+    num:{ans,tol:Math.max(2,ans*.015),unit:"u"}, hint:"SS = Z × σ × √LT (σ y LT en la misma unidad de tiempo)",
+    explain:`Entre más variable la demanda o más largo el lead time, más protección. Para σ se usa DESVEST.M, que es más conservadora.`,
+    calc:`SS = ${nf(z,2)} × ${nf(s)} × √${nf(lt,1)} = ${nf(z,2)} × ${nf(s)} × ${nf(Math.sqrt(lt),3)} = ${nf(ans,0)}`};
+});
+GEN.materiales.push(function rop(){
+  const d=R10(800,2000), lt=P([1,1.5,2]), ss=R10(200,800), ans=d*lt+ss;
+  return {mod:"materiales",step:"m2",kind:"Calcula",title:"Punto de reorden",
+    body:`<p>Demanda promedio de <b>${nf(d)}</b> u/mes, lead time de <b>${nf(lt,1)}</b> meses y stock de seguridad de <b>${nf(ss)}</b>.</p><p>¿En qué nivel de inventario disparas la compra?</p>`,
+    num:{ans,tol:1,unit:"u"}, hint:"ROP = d × LT + SS",
+    explain:`El punto de reorden cubre lo que se consume mientras llega el pedido, más la protección.`,
+    calc:`ROP = ${nf(d)} × ${nf(lt,1)} + ${nf(ss)} = ${nf(ans)}`};
+});
+GEN.materiales.push(function eoq(){
+  const D=R(6,24)*1000, S=P([80000,120000,150000,200000]), H=P([2000,3000,4500,6000]), ans=Math.sqrt(2*D*S/H);
+  return {mod:"materiales",step:"m2",kind:"Calcula",title:"Cantidad económica de pedido",
+    body:`<p>Demanda anual <b>${nf(D)}</b> unidades. Cada pedido cuesta <b>$${nf(S)}</b> y mantener una unidad un año cuesta <b>$${nf(H)}</b>.</p><p>¿Cuál es la EOQ?</p>`,
+    num:{ans,tol:Math.max(2,ans*.015),unit:"u"}, hint:"EOQ = √(2·D·S / H)",
+    explain:`La EOQ equilibra el costo de pedir seguido contra el de tener inventario quieto.`,
+    calc:`EOQ = √(2 × ${nf(D)} × ${nf(S)} / ${nf(H)}) = ${nf(ans,0)}`};
+});
+GEN.materiales.push(function bom(){
+  const N=R10(60,240), q=P([4,6,8]), w=R(3,6);
+  const comp=P([["pernos",q,"Cuántos"],["arandelas",q/2,"Cuántas"]]);
+  const ans=N*comp[1];
+  return {mod:"materiales",step:"m3",kind:"Calcula",title:"Explotar el kit",
+    body:`<p>Un <b>kit de arrastre</b> lleva 1 cadena, 1 piñón, 1 corona, <b>${q}</b> pernos y <b>${q/2}</b> arandelas. Se libera una orden de <b>${nf(N)}</b> kits en la semana ${w}.</p><p>¿${comp[2]} <b>${comp[0]}</b> se necesitan? Escribe la cantidad.</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:"RB(comp, t) = Liberación(padre, t) × Cantidad por unidad",
+    explain:`Se necesitan en la semana ${w}, la misma en que se libera la orden del padre. La demanda del componente se calcula, no se pronostica.`,
+    calc:`${nf(N)} kits × ${comp[1]} ${comp[0]} = ${nf(ans)}`};
+});
+GEN.materiales.push(function neto(){
+  const rb=R(25,80), ss=R(5,20), disp=R(0,40), rp=P([0,0,R(5,20)]), ans=Math.max(0,rb+ss-disp-rp);
+  return {mod:"materiales",step:"m4",kind:"Calcula",title:"Requerimiento neto",
+    body:`<p>Registro MRP del piñón, semana 5:</p>${tblHtml(["Concepto","Unidades"],[["Requerimiento bruto",nf(rb)],["Stock de seguridad",nf(ss)],["Disponible al cierre de la semana 4",nf(disp)],["Recepción programada en la semana 5",nf(rp)]])}<p>¿Cuál es el requerimiento neto?</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:"RN(t) = MAX(0; RB(t) + SS − Disp(t−1) − RP(t))",
+    explain:`El neteo descuenta lo que ya tienes y lo que ya viene. Olvidar la recepción programada es pedir dos veces.`,
+    calc:`RN = MAX(0; ${rb} + ${ss} − ${disp} − ${rp}) = ${ans}`};
+});
+GEN.materiales.push(function lote(){
+  const rn=R(12,95), moq=Math.random()<.4;
+  const Q=moq?P([50,80,100]):P([25,40,60,100]), ans=moq?Math.max(rn,Q):Math.ceil(rn/Q)*Q;
+  return {mod:"materiales",step:"m5",kind:"Calcula",title:"Tamaño del lote",
+    body:`<p>El requerimiento neto de la corona en la semana 6 es <b>${rn}</b> unidades. ${moq?`El proveedor exige un pedido mínimo (MOQ) de <b>${Q}</b>.`:`La regla de lote es cantidad fija en múltiplos de <b>${Q}</b>.`}</p><p>¿Cuánto se planea recibir?</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:moq?"Q = MAX(RN; MOQ)":"Q = REDONDEAR.MAS(RN / Qfijo) × Qfijo",
+    explain:`${ans>rn?`Quedan ${ans-rn} unidades extra que cubren parte de las semanas siguientes.`:`El neto ya cumple la regla.`} ${moq?"Aplicar MOQ en ítems de baja rotación genera obsolescencia.":""}`,
+    calc:moq?`MAX(${rn}; ${Q}) = ${ans}`:`REDONDEAR.MAS(${rn} / ${Q}) × ${Q} = ${Math.ceil(rn/Q)} × ${Q} = ${ans}`};
+});
+GEN.materiales.push(function desfase(){
+  const w=R(5,11), lt=R(1,4), ans=w-lt;
+  return {mod:"materiales",step:"m6",kind:"Calcula",title:"¿Cuándo se libera la orden?",
+    body:`<p>Hay una recepción planeada de cadenas en la <b>semana ${w}</b>. El proveedor tarda <b>${lt}</b> semana${lt>1?"s":""} en entregar.</p><p>¿En qué semana debe liberarse la orden?</p>`,
+    num:{ans,tol:0.1,unit:"sem"}, hint:"Liberación(t − LT) = Recepción(t)",
+    explain:`Esa es la fecha en que compras tiene que actuar. Si ya pasó, la orden está atrasada: es una alerta de agotado.`,
+    calc:`Semana ${w} − ${lt} = semana ${ans}`};
+});
+GEN.materiales.push(function proy(){
+  const prev=R(10,60), rp=P([0,R(10,30)]), rpl=P([0,40,50,60]), rb=R(20,70), ans=prev+rp+rpl-rb;
+  return {mod:"materiales",step:"m7",kind:"Calcula",title:"Disponible proyectado",
+    body:`<p>Semana 4 del registro MRP: disponible anterior <b>${prev}</b>, recepción programada <b>${rp}</b>, recepción planeada <b>${rpl}</b>, requerimiento bruto <b>${rb}</b>.</p><p>¿Cuál es el disponible proyectado al cierre?</p>`,
+    num:{ans,tol:0.5,unit:"u"}, hint:"Disp(t) = Disp(t−1) + RP(t) + RPlan(t) − RB(t)",
+    explain:ans<0?`Sale negativo: faltan unidades. Hay que adelantar o crear una orden.`:`Si el disponible queda por debajo del stock de seguridad, esa semana merece revisión.`,
+    calc:`${prev} + ${rp} + ${rpl} − ${rb} = ${ans}`};
+});
+function ddProfile(){
+  const adu=+(0.8+Math.random()*3.2).toFixed(1), dlt=P([6,8,12,15,20,25,35,40]), cv=+P([0.18,0.22,0.3,0.4,0.45,0.6,0.7]).toFixed(2);
+  const ltf=dlt<=10?0.9:dlt<=30?0.5:0.3, vf=cv<=0.25?0.3:cv<=0.5?0.5:0.8, moq=P([10,20,30,40]), cic=P([7,10,14]);
+  const rb=adu*dlt*ltf, tor=rb*(1+vf), toy=tor+adu*dlt, verde=Math.max(moq,adu*cic,adu*dlt*ltf), tog=toy+verde;
+  return {adu,dlt,cv,ltf,vf,moq,cic,rb,tor,toy,verde,tog};
+}
+const DDREF=`Factor de lead time (LTF): 0–10 días 0,9 · 11–30 días 0,5 · 31+ días 0,3<br>Factor de variabilidad (VF): CV ≤ 0,25 → 0,3 · ≤ 0,5 → 0,5 · > 0,5 → 0,8`;
+GEN.materiales.push(function zonas(){
+  const p=ddProfile(), which=P(["TOR","TOY","TOG"]), ans={TOR:p.tor,TOY:p.toy,TOG:p.tog}[which];
+  return {mod:"materiales",step:"b3",kind:"Calcula",title:`Dimensiona el ${which}`,
+    body:`<p>Buffer DDMRP del kit de rodamientos: ADU <b>${nf(p.adu,1)}</b> u/día, lead time desacoplado <b>${p.dlt}</b> días, CV <b>${nf(p.cv,2)}</b>, MOQ <b>${p.moq}</b>, ciclo de pedido <b>${p.cic}</b> días.</p><div class="ref">${DDREF}</div><p>¿Cuánto vale el <b>${which}</b>? (una decimal)</p>`,
+    num:{ans,tol:Math.max(0.15,ans*.012),unit:"u"}, hint:"Roja base = ADU×DLT×LTF · TOR = base×(1+VF) · TOY = TOR + ADU×DLT · Verde = MAX(MOQ; ADU×Ciclo; ADU×DLT×LTF) · TOG = TOY + Verde",
+    explain:`La roja protege, la amarilla cubre el consumo durante el lead time y la verde define el tamaño típico de orden.`,
+    calc:`LTF = ${nf(p.ltf,1)} · VF = ${nf(p.vf,1)}\nRoja base = ${nf(p.adu,1)} × ${p.dlt} × ${nf(p.ltf,1)} = ${nf(p.rb,1)}\nTOR = ${nf(p.rb,1)} × ${nf(1+p.vf,1)} = ${nf(p.tor,1)}${which!=="TOR"?`\nTOY = ${nf(p.tor,1)} + ${nf(p.adu*p.dlt,1)} = ${nf(p.toy,1)}`:""}${which==="TOG"?`\nVerde = MAX(${p.moq}; ${nf(p.adu*p.cic,1)}; ${nf(p.rb,1)}) = ${nf(p.verde,1)}\nTOG = ${nf(p.toy,1)} + ${nf(p.verde,1)} = ${nf(p.tog,1)}`:""}`};
+});
+function nfpCase(){
+  const p=ddProfile(); let nfp;
+  const zone=R(0,3);
+  const lo=[0,p.tor,p.toy,p.tog][zone], hi=[p.tor,p.toy,p.tog,p.tog*1.3][zone];
+  nfp=Math.round(lo+(hi-lo)*(0.2+Math.random()*.6));
+  if(nfp<=0) nfp=1;
+  const comp=R(2,Math.max(3,Math.round(p.adu*4))), tr=R(0,Math.max(1,Math.round(p.verde))), disp=nfp-tr+comp;
+  return {p,nfp,comp,tr,disp};
+}
+GEN.materiales.push(function orden(){
+  const {p,nfp,comp,tr,disp}=nfpCase();
+  if(disp<0) return orden();
+  const ans=nfp<=p.toy?p.tog-nfp:0;
+  return {mod:"materiales",step:"b5",kind:"Calcula",title:"¿Ordenas o esperas?",
+    body:`<p>Buffer del kit de rodamientos: TOR <b>${nf(p.tor,1)}</b> · TOY <b>${nf(p.toy,1)}</b> · TOG <b>${nf(p.tog,1)}</b>.</p><p>Hoy tienes <b>${disp}</b> disponibles, <b>${tr}</b> en tránsito y <b>${comp}</b> comprometidas.</p><p>¿Cuántas unidades ordenas? (0 si no se ordena todavía)</p>`,
+    num:{ans,tol:0.15,unit:"u"}, hint:"NFP = Disponible + En tránsito − Comprometido · Si NFP ≤ TOY → ordenar TOG − NFP",
+    explain:ans>0?`El flujo neto cae en amarillo o rojo: se ordena hasta el tope verde.`:`El flujo neto está por encima del TOY: todavía no se ordena. Mirar solo el físico te habría hecho pedir de más o de menos.`,
+    calc:`NFP = ${disp} + ${tr} − ${comp} = ${nfp}\n${nfp<=p.toy?`${nfp} ≤ ${nf(p.toy,1)} → ${nf(p.tog,1)} − ${nfp} = ${nf(ans,1)}`:`${nfp} > ${nf(p.toy,1)} → no se ordena`}`};
+});
+GEN.materiales.push(function semaforo(){
+  const {p,nfp}=nfpCase();
+  const ok=nfp<=p.tor?0:nfp<=p.toy?1:nfp<=p.tog?2:3;
+  return {mod:"materiales",step:"b6",kind:"Semáforo",title:"¿De qué color está el buffer?",
+    body:`<p>Zonas del buffer: TOR <b>${nf(p.tor,1)}</b> · TOY <b>${nf(p.toy,1)}</b> · TOG <b>${nf(p.tog,1)}</b>. El flujo neto (NFP) de hoy es <b>${nfp}</b>.</p>`,
+    mc:{opts:["Rojo","Amarillo","Verde","Azul"],ok,fixed:true,sem:true}, hint:"Rojo ≤ TOR < Amarillo ≤ TOY < Verde ≤ TOG < Azul",
+    explain:[`Rojo: está dentro de la protección. Va de primero en la lista.`,`Amarillo: está por debajo del disparador, hay que ordenar hasta el TOG.`,`Verde: no se ordena todavía.`,`Azul: exceso. Revisa si hay órdenes que posponer o cancelar.`][ok]+` La penetración es ${nf(nfp/p.tog*100,0)}%.`,
+    calc:`NFP ${nfp} frente a TOR ${nf(p.tor,1)} · TOY ${nf(p.toy,1)} · TOG ${nf(p.tog,1)}`};
+});
+GEN.materiales.push(function pen(){
+  const {p,nfp}=nfpCase(); const ans=nfp/p.tog*100;
+  return {mod:"materiales",step:"b6",kind:"Calcula",title:"Porcentaje de penetración",
+    body:`<p>Un buffer tiene TOG <b>${nf(p.tog,1)}</b> y un NFP de <b>${nfp}</b>. ¿Cuál es su porcentaje de penetración?</p>`,
+    num:{ans,tol:0.5,unit:"%"}, hint:"% penetración = NFP / TOG",
+    explain:`Con cientos de referencias se atiende primero la de menor penetración, sin importar su valor.`,
+    calc:`${nfp} / ${nf(p.tog,1)} = ${nf(ans,1)}%`};
+});
+
+/* ===================================================== conceptos */
+function cq(mod,step,title,body,opts,why){return {mod,step,title,body,opts,why}}
+C.pronostico=[
+ cq("pronostico","p7","Meses en cero","Tu SKU tiene tres meses con venta cero en el periodo de prueba. ¿Con qué métrica comparas los métodos?",["WAPE","MAPE","R²","CV"],"El MAPE divide por la demanda real de cada mes: con un cero se rompe. El WAPE divide por la demanda total y aguanta ceros."),
+ cq("pronostico","p8","Un α sospechoso","Solver te devuelve α = 0,99 para un SKU. ¿Qué significa?",["El modelo solo copia el último mes: posible sobreajuste","El pronóstico es casi perfecto","La demanda tiene una tendencia fuerte","Hay que subir β para compensar"],"Con α cercano a 1, el SES repite la última venta. Es una señal para revisar, no para celebrar."),
+ cq("pronostico","p3","Pendiente sin R²","La regresión da una pendiente de −240 u/mes con R² de 0,05. ¿Cómo la lees?",["Es ruido: la recta casi no explica la demanda","La demanda cae 240 unidades por mes","Hay que usar Holt para seguir la caída","El SKU es intermitente"],"La pendiente solo es confiable con R² de 0,7 o más. Con 0,05, la recta explica el 5% del comportamiento."),
+ cq("pronostico","p2","Un cero en junio","El vino de frutas vende mucho en junio, pero jun-24 viene en 0 por un agotado. ¿Cómo lo imputas?",["Promedio de los otros junios","Promedio de mayo y julio","Borrar el mes","Dejarlo en cero"],"Si el mes es estacional, el promedio de los vecinos lo subestima (1.463 frente a 2.500). Borrar el mes corre los promedios."),
+ cq("pronostico","p9","SES plano","El pronóstico SES da el mismo número para octubre, noviembre y diciembre. ¿Qué pasa?",["Es normal: SES proyecta un nivel plano","Hay un error en la fórmula","Falta optimizar α","La serie es intermitente"],"SES y los promedios estiman un nivel, así que todos los meses futuros valen lo mismo. Para repetir diciembre necesitas Holt-Winters."),
+ cq("pronostico","p4","La línea base","¿Para qué se incluye siempre el Naive entre los candidatos?",["Es la línea base: un método que no le gana no aporta","Porque suele ganar en SKU estacionales","Porque Solver lo necesita","Para calcular el R²"],"Sin línea base no sabes si el modelo agrega valor. La diferencia con el Naive es el FVA del modelo."),
+ cq("pronostico","p5","Pronóstico a un paso","Para medir el error histórico de un método, ¿qué datos usa el pronóstico de cada mes?",["Solo los meses anteriores a ese mes","Todos los meses, incluido ese","Los últimos 12 meses, pasados y futuros","El promedio de toda la serie"],"Si el pronóstico usa el mismo mes que pronostica, el error sale artificialmente bajo y el modelo falla en la vida real."),
+ cq("pronostico","p3","Leer el CV","Un SKU tiene CV de 0,31. ¿Qué te dice?",["Sus meses se alejan en promedio 31% de la media","Crece 31% al año","Tiene 31% de meses en cero","El pronóstico falla 31%"],"El CV mide estabilidad, no dirección. Para el crecimiento se mira la pendiente con su R²."),
+ cq("pronostico","p6","Poca historia","Solo tienes 5 meses de ventas de un SKU. ¿Qué haces con α?",["Uso un α fijo entre 0,1 y 0,3","Lo optimizo con Solver","Uso α = 0,99","Uso Holt-Winters"],"Con poca historia, la optimización se sobreajusta: puede verse perfecta en la historia y fallar el mes siguiente."),
+ cq("pronostico","p7","Tracking signal con valor absoluto","Una guía calcula el tracking signal con el error acumulado en valor absoluto. ¿Qué problema tiene?",["Nunca es negativo y no detecta el sesgo","Se rompe con ceros","Da valores muy grandes","Ninguno, es la forma correcta"],"El tracking signal va con signo: Σ(D − F) / MAD. Así detecta si el error se acumula siempre hacia el mismo lado.")
+];
+C.demanda=[
+ cq("demanda","d5","Pedidos y pronóstico","Pronóstico de 1.600 y pedidos firmes de 900 para el mismo mes. Un analista planea 2.500. ¿Qué pasó?",["Contó dos veces la misma demanda","Está bien: suma todas las fuentes","Debió planear 900","Debió planear 700"],"Los pedidos consumen el pronóstico. Se planea con MAX(1.600; 900) = 1.600."),
+ cq("demanda","d7","Tracking signal de +6","En el monitoreo del plan, un SKU marca tracking signal de +6, calculado como real menos plan. ¿Cómo se lee?",["La demanda subió y el modelo todavía no lo refleja","La demanda bajó y hay sobreinventario","El error está controlado","Hay que bajar el stock de seguridad"],"Está fuera de ±4 y varios meses seguidos se desviaron en la misma dirección. Toca revisar el modelo o los ajustes antes del siguiente ciclo."),
+ cq("demanda","d4","La reunión de S&OP","¿En qué orden va la reunión mensual de S&OP?",["Demanda → Suministro → Finanzas → Ejecutiva","Ejecutiva → Demanda → Suministro → Finanzas","Finanzas → Demanda → Suministro → Ejecutiva","Suministro → Demanda → Ejecutiva → Finanzas"],"Primero se acuerda qué se espera vender, luego si se puede abastecer, después cuánto cuesta y al final se decide."),
+ cq("demanda","d4","Sin base guardada","Comercial ajustó el pronóstico pero solo se guardó el número final. ¿Qué pierdes?",["No se puede calcular el FVA del ajuste","No se puede calcular el WAPE","No se puede hacer el ABC","Nada importante"],"El FVA compara el error de la base con el del ajustado. Sin la base, nunca sabrás si el ajuste ayudó."),
+ cq("demanda","d2","Un SKU AZ","¿Qué política le corresponde a un SKU AZ?",["Revisión manual y más stock de seguridad","Automatizar la reposición","No tener inventario","Tratarlo igual que un AX"],"Es valioso y muy incierto: merece atención humana y protección. El AX se automatiza; el CZ quizá no debería tener inventario."),
+ cq("demanda","d2","ABC en unidades","Tus SKU tienen precios muy distintos: galletas de $6.000 y anchetas de $160.000. ¿Cómo haces el ABC?",["En valor","En unidades","Por número de pedidos","Por orden alfabético"],"En unidades, una galleta barata que vende mucho parecería más importante que una ancheta. El ABC mide peso en el negocio."),
+ cq("demanda","d3","Supuesto o resultado","Sin calendario comercial, declaraste factores estacionales para presentar el plan. ¿Cómo los muestras al comité?",["Como supuestos a validar","Como resultado del modelo","No los muestras","Como pronóstico estadístico"],"Presentar un supuesto como si fuera resultado del modelo es una de las trampas del paso 3."),
+ cq("demanda","d6","Prometer con ATP","Un vendedor promete fechas mirando el inventario total de la bodega. ¿Cuál es el riesgo?",["Prometer unidades ya comprometidas y bajar el OTIF","Sobreestimar el WAPE","Inflar el stock de seguridad","Ninguno"],"El ATP descuenta lo comprometido hasta la próxima recepción. Sin eso, se prometen pedidos que no se pueden cumplir."),
+ cq("demanda","d1","Mismo número, distinto error","Dos SKU tienen pronóstico de 1.000. Uno con 10% de error y otro con 60%. ¿Qué cambia?",["El de 60% necesita más protección y más revisión","Nada, el número es el mismo","El de 10% necesita más stock","Se debe descartar el de 60%"],"El error dice qué tanto confiar en el número. Con un error así, el plan depende sobre todo del stock de seguridad.")
+];
+C.materiales=[
+ cq("materiales","m1","Repuesto suelto y en kit","Un piñón se vende suelto y también se usa para armar kits de arrastre. ¿Cómo planeas su demanda?",["La venta suelta se pronostica y la de kits se calcula desde el plan de kits","Todo se pronostica","Todo se calcula desde los kits","Se usa el mayor de los dos"],"La venta suelta es demanda independiente. La parte que va en kits es dependiente: se calcula explotando la BOM."),
+ cq("materiales","m2","σ para el stock de seguridad","¿Con qué desviación calculas σ para el stock de seguridad?",["DESVEST.M","DESVEST.P","PROMEDIO","MAD"],"DESVEST.M estima la variabilidad real y es más conservadora. Con pocos meses, DESVEST.P la subestima."),
+ cq("materiales","m2","Unidades mezcladas","Tienes σ mensual y un lead time de 45 días. ¿Qué haces antes de calcular el SS?",["Pasar el lead time a meses (1,5)","Usar 45 directo en √LT","Pasar σ a años","Nada"],"σ y LT van en la misma unidad de tiempo. √45 con σ mensual inflaría el stock más de cinco veces."),
+ cq("materiales","m4","Pedido duplicado","El MRP sugirió comprar algo que ya venía en camino. ¿Qué faltó en el neteo?",["Las recepciones programadas","El stock de seguridad","La BOM","El lead time"],"RN = MAX(0; RB + SS − Disp − RP). Sin RP, se pide dos veces."),
+ cq("materiales","m5","MOQ en baja rotación","¿Qué pasa si aplicas un MOQ alto a un ítem de baja rotación?",["Se acumula inventario que puede volverse obsoleto","Baja el costo total siempre","Mejora el fill rate sin costo","Nada"],"El MOQ obliga a comprar más de lo que se consume. En baja rotación, ese exceso envejece en bodega."),
+ cq("materiales","b5","NFP o físico","¿Por qué el DDMRP ordena con el flujo neto y no con el inventario físico?",["Porque incluye lo que viene en tránsito y lo comprometido","Porque es más fácil de contar","Porque ignora los pedidos","Porque lo exige SAP"],"NFP = Disponible + En tránsito − Comprometido. Con solo el físico se duplican pedidos."),
+ cq("materiales","b6","Prioridad del día","Tienes 40 buffers en rojo y amarillo. ¿Cuál atiendes primero?",["El de menor porcentaje de penetración","El de mayor valor","El de mayor ADU","El más antiguo"],"El semáforo prioriza por penetración, sin importar el valor."),
+ cq("materiales","b4","Después de la temporada","Subiste el DAF de noviembre y diciembre para los sets de regalo. Llega enero. ¿Qué haces?",["Desactivar el DAF","Mantenerlo por si acaso","Subirlo más","Aplicarlo a todos los SKU"],"Dejar un DAF activo después del evento infla el buffer sin razón."),
+ cq("materiales","b1","Buffers en todo","Un compañero propone poner buffer DDMRP en las 1.200 referencias. ¿Qué pasa?",["Se infla el inventario sin ganar protección donde importa","Se elimina el efecto látigo por completo","Baja el capital de trabajo","Nada, es la buena práctica"],"Los buffers se posicionan donde hay variabilidad, criticidad, lead time largo o apalancamiento."),
+ cq("materiales","b3","MRP frente a DDMRP","En DDMRP, ¿qué reemplazan las tres zonas del buffer?",["El stock de seguridad y el punto de reorden","La BOM","El pronóstico","La orden de compra"],"La roja protege como un stock de seguridad y el TOY funciona como disparador, pero todo se recalcula solo con el ADU."),
+ cq("materiales","m6","Liberación vencida","El MRP muestra una orden con fecha de liberación en la semana pasada. ¿Qué significa?",["La orden está atrasada: alerta de agotado","Ya se recibió","Hay exceso","Hay que posponerla"],"La fecha de liberación es cuándo compras tenía que actuar. Si ya pasó, el material no llegará a tiempo sin acelerar.")
+];
+function conceptQ(mod){
+  const pool=C[mod], used=state.usedC[mod]||(state.usedC[mod]=[]);
+  let avail=pool.map((_,i)=>i).filter(i=>!used.includes(i)); if(!avail.length){used.length=0;avail=pool.map((_,i)=>i)}
+  const i=P(avail); used.push(i); const c=pool[i];
+  const order=shuffle(c.opts.map((_,j)=>j));
+  return {mod:c.mod,step:c.step,kind:"Concepto",title:c.title,body:`<p>${c.body}</p>`,
+    mc:{opts:order.map(j=>c.opts[j]),ok:order.indexOf(0)}, hint:`Paso ${c.step} de la ruta: ${STEP[c.step]}`, explain:c.why, calc:""};
+}
+
+/* ===================================================== estado y partida */
+const MODES={
+  anio:{name:"Año completo",sub:"12 retos, uno por mes: pronóstico de enero a abril, demanda de mayo a agosto y materiales de septiembre a diciembre.",plan:[["pronostico",4],["demanda",4],["materiales",4]]},
+  pronostico:{name:"Solo pronóstico",sub:"8 retos del módulo 01.",plan:[["pronostico",8]]},
+  demanda:{name:"Solo demanda",sub:"8 retos del módulo 02.",plan:[["demanda",8]]},
+  materiales:{name:"Solo materiales",sub:"8 retos del módulo 03, MRP y DDMRP.",plan:[["materiales",8]]}
+};
+const LIVES=3;
+let state=null;
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let best=load("anioPlaneacion.best",{});
+
+function buildPlan(mode){
+  const list=[];
+  MODES[mode].plan.forEach(([mod,n])=>{
+    const nc=n>=8?2:1, gens=shuffle(GEN[mod]), picks=[]; const seen=new Set();
+    for(const g of gens){ if(picks.length>=n-nc) break; if(seen.has(g.name)) continue; seen.add(g.name); picks.push({mod,g:g.name}); }
+    for(let i=0;i<nc;i++) picks.push({mod,c:true});
+    list.push(...shuffle(picks));
+  });
+  return list;
+}
+function makeQ(slot){
+  if(slot.c) return conceptQ(slot.mod);
+  const g=GEN[slot.mod].find(f=>f.name===slot.g); return g();
+}
+function startGame(mode){
+  state={mode,plan:buildPlan(mode),i:0,score:0,streak:0,bestStreak:0,lost:0,hist:[],usedC:{},q:null,phase:"ask",hint:false,sel:null,last:null};
+  state.q=makeQ(state.plan[0]);
+  render();
+  focusAnswer();
+}
+function mult(s){return s>=5?2:s>=3?1.5:1}
+
+/* ===================================================== render */
+const app=document.getElementById("app");
+function render(){
+  if(!state){renderStart();return}
+  if(state.phase==="end"){renderEnd();return}
+  renderPlay();
+}
+function renderStart(){
+  const rec=m=>best[m]?`<span>Récord <b>${nf(best[m].score)}</b> pts</span><span>${best[m].acc}% de aciertos</span>`:`<span>Sin récord todavía</span>`;
+  app.innerHTML=`<div class="wrap" style="gap:18px">
+  <div class="intro">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <p class="lead">Eres el planeador de una distribuidora de alimentos. Cada mes llega un reto sacado de un paso de la ruta: calcular un WAPE, diagnosticar un producto, netear un registro MRP o leer el semáforo de un buffer. Los números cambian en cada partida.</p>
+      <div class="modes">
+        ${Object.entries(MODES).map(([k,m])=>`<button class="mode ${k==="anio"?"main":""}" data-mode="${k}"><span class="mt">${m.name}</span><span class="md">${m.sub}</span><span class="mr">${rec(k)}</span></button>`).join("")}
+      </div>
+    </div>
+    <aside class="panel rules">
+      <span class="eyebrow">Cómo se juega</span>
+      <ul>
+        <li><span class="k">+100</span><span>por cada reto resuelto. Los cálculos aceptan un margen pequeño de redondeo.</span></li>
+        <li><span class="k">×1,5 ×2</span><span>con 3 y 5 aciertos seguidos. Un error reinicia la racha.</span></li>
+        <li><span class="k">½</span><span>Ver la fórmula antes de responder deja el reto en 50 puntos.</span></li>
+        <li><span class="k">3 quiebres</span><span>Cada error es un quiebre de stock. Con tres, el año se cierra antes.</span></li>
+        <li><span class="k">Ruta</span><span>Cada respuesta dice qué paso repasar. Al final ves tus pasos débiles.</span></li>
+      </ul>
+      <p class="muted" style="font-size:13.5px">Escribe decimales con coma (17,3) y miles con punto o sin separador.</p>
+    </aside>
+  </div></div>`;
+  app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startGame(b.dataset.mode));
+}
+function palletSvg(lost){return `<svg class="pallet ${lost?"lost":""}" viewBox="0 0 26 22" aria-hidden="true"><rect x="2" y="1" width="10" height="8" rx="1"/><rect x="14" y="1" width="10" height="8" rx="1"/><rect x="8" y="10" width="10" height="7" rx="1"/><rect class="base" x="0" y="18" width="26" height="3" rx="1"/><path class="x" d="M4 3 L22 17 M22 3 L4 17"/></svg>`}
+function calHtml(){
+  const plan=state.plan, n=plan.length, isYear=state.mode==="anio";
+  const cells=plan.map((s,i)=>{
+    const h=state.hist[i]; let cls=i===state.i&&state.phase!=="end"?"cur":""; if(h) cls=h.ok?"ok":"miss";
+    return `<div class="mo ${cls}" title="${MODN[s.mod]}">${isYear?MES[i]:"R"+(i+1)}</div>`;
+  }).join("");
+  const lanes=isYear?`<div class="lanes" style="grid-template-columns:repeat(3,minmax(0,1fr))">${["pronostico","demanda","materiales"].map(m=>`<span class="lane-lbl">${MODS[m]} ${MODN[m].split(" (")[0]}</span>`).join("")}</div>`:`<div class="lanes"><span class="lane-lbl">${MODS[state.mode]} ${MODN[state.mode]}</span></div>`;
+  return `<div class="cal">${lanes}<div class="months" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${cells}</div></div>`;
+}
+function renderPlay(){
+  const q=state.q, m=mult(state.streak), answered=state.phase==="fb";
+  const hud=`<section class="panel hud" aria-label="Marcador">
+    <div class="hud-row">
+      <div class="stats">
+        <div class="st"><div class="l">Puntos</div><div class="v">${nf(state.score)}</div></div>
+        <div class="st"><div class="l">Racha</div><div class="v">${state.streak}${m>1?`<small>×${nf(m,1)}</small>`:""}</div></div>
+        <div class="st"><div class="l">Reto</div><div class="v">${state.i+1}<small style="color:var(--muted)">/ ${state.plan.length}</small></div></div>
+      </div>
+      <div class="st"><div class="l">Inventario · quiebres ${state.lost}/${LIVES}</div><div class="pallets">${Array.from({length:LIVES},(_,i)=>palletSvg(i<state.lost)).join("")}</div></div>
+    </div>
+    ${calHtml()}
+  </section>`;
+  let ans="";
+  if(q.num){
+    ans=`<div class="numrow"><label class="numin"><span class="sr" hidden>Tu respuesta</span><input id="numAns" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" ${answered?"disabled":""} value="${answered?esc(state.last.raw):""}"><span class="u">${q.num.unit}</span></label></div><div class="err" id="numErr" hidden>Escribe un número. Usa coma para los decimales, por ejemplo 17,3.</div>`;
+  } else {
+    const o=q.mc, cls=o.sem?"sem":o.matrix?"mx":"opts";
+    const semC=["var(--red)","var(--yellow)","var(--green)","var(--blue)"];
+    const btn=(t,i)=>{
+      let st=""; if(answered){ if(i===o.ok) st="right"; else if(i===state.sel) st="wrong"; }
+      return `<button class="opt ${st}" data-i="${i}" aria-pressed="${state.sel===i}" ${answered?"disabled":""} ${o.sem?`style="--c:${semC[i]}"`:""}><span class="lt">${"ABCDE"[i]||""}</span><span>${esc(t)}</span></button>`;
+    };
+    if(o.matrix){
+      ans=`<div class="mx"><span></span>${["X","Y","Z"].map(x=>`<span class="h">${x}</span>`).join("")}${["A","B","C"].map((a,r)=>`<span class="h">${a}</span>${[0,1,2].map(c=>btn(o.opts[r*3+c],r*3+c)).join("")}`).join("")}</div>`;
+    } else ans=`<div class="${cls}">${o.opts.map(btn).join("")}</div>`;
+  }
+  const fb=answered?feedbackHtml():"";
+  app.innerHTML=`<div class="wrap" style="gap:16px">${hud}
+  <section class="panel card" aria-live="polite">
+    <div class="tags"><span class="tag kind">${q.kind}</span><span class="tag">${MODS[q.mod]} · ${MODN[q.mod].split(" (")[0]}</span><span class="tag step">${q.step} · ${STEP[q.step]}</span>${state.mode==="anio"?`<span class="tag">${MESL[state.i]}</span>`:""}</div>
+    <h2>${q.title}</h2>
+    <div class="q-body">${q.body}</div>
+    <div class="answer">${ans}
+      ${state.hint&&!answered?`<div class="hintbox">${q.hint}</div>`:""}
+      ${answered?"":`<div class="actions"><button class="btn" id="submit" ${q.mc&&state.sel==null?"disabled":""}>Revisar</button>${state.hint?"":`<button class="btn ghost" id="hint">Ver la fórmula (vale 50)</button>`}</div>`}
+    </div>
+    ${fb}
+  </section></div>`;
+  bindPlay();
+}
+function decOf(n){ if(n.tol<0.05) return 2; if(Number.isInteger(n.ans)) return 0; if(n.tol<1||n.unit==="%"||n.unit==="pp") return 1; return 0; }
+function feedbackHtml(){
+  const l=state.last, q=state.q;
+  const corr=q.num?`${nf(q.num.ans,decOf(q.num))}${q.num.unit&&q.num.unit!=="sem"?" "+q.num.unit:""}`:esc(q.mc.opts[q.mc.ok]);
+  const last=state.i+1>=state.plan.length||state.lost>=LIVES;
+  return `<div class="fb ${l.ok?"ok":"no"}">
+    <div class="fh"><h3>${l.ok?P(["Bien planeado.","Correcto.","Cuadra."]):"Quiebre de stock."}</h3><span class="pts">${l.ok?`+${nf(l.pts)} pts${l.m>1?` (racha ×${nf(l.m,1)})`:""}`:`Respuesta: <b>${corr}</b>`}</span></div>
+    <p class="ex">${q.explain}</p>
+    ${q.calc?`<div class="fx">${esc(q.calc)}</div>`:""}
+    <p class="study muted">Repasar en la ruta: módulo ${MODS[q.mod]}, paso <b>${q.step}</b> · ${STEP[q.step]}. <a href="${ATLAS}#${q.step}" target="_blank" rel="noopener">Abrir ↗</a></p>
+    <div class="actions"><button class="btn" id="next">${last?"Ver el cierre del año":state.mode==="anio"?`Pasar a ${MESL[state.i+1]} →`:"Siguiente reto →"}</button></div>
+  </div>`;
+}
+function bindPlay(){
+  const q=state.q;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(state.phase!=="ask")return; state.sel=+b.dataset.i; app.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b)); const s=document.getElementById("submit"); if(s) s.disabled=false; });
+  const s=document.getElementById("submit"); if(s) s.onclick=submit;
+  const h=document.getElementById("hint"); if(h) h.onclick=()=>{state.hint=true; const v=document.getElementById("numAns")?.value; renderPlay(); if(v!=null&&document.getElementById("numAns")) document.getElementById("numAns").value=v; focusAnswer();};
+  const inp=document.getElementById("numAns"); if(inp&&state.phase==="ask") inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submit()}};
+  const n=document.getElementById("next"); if(n){ n.onclick=next; n.focus({preventScroll:true}); n.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+}
+function focusAnswer(){ const i=document.getElementById("numAns"); if(i) i.focus({preventScroll:true}); }
+function submit(){
+  const q=state.q; let ok, raw="";
+  if(q.num){
+    const inp=document.getElementById("numAns"); raw=inp.value; const v=parseNum(raw);
+    if(!isFinite(v)){ document.getElementById("numErr").hidden=false; inp.focus(); return; }
+    ok=Math.abs(v-q.num.ans)<=q.num.tol+1e-9;
+  } else { if(state.sel==null) return; ok=state.sel===q.mc.ok; }
+  let pts=0, m=1;
+  if(ok){ state.streak++; m=mult(state.streak); pts=Math.round((state.hint?50:100)*m); state.score+=pts; state.bestStreak=Math.max(state.bestStreak,state.streak); }
+  else { state.streak=0; state.lost++; }
+  state.last={ok,pts,m,raw};
+  state.hist[state.i]={ok,mod:q.mod,step:q.step,hint:state.hint};
+  state.phase="fb";
+  renderPlay();
+}
+function next(){
+  if(state.i+1>=state.plan.length||state.lost>=LIVES){ finish(); return; }
+  state.i++; state.phase="ask"; state.hint=false; state.sel=null; state.last=null;
+  state.q=makeQ(state.plan[state.i]);
+  renderPlay(); window.scrollTo({top:0,behavior:"smooth"}); focusAnswer();
+}
+function finish(){
+  state.phase="end";
+  const tot=state.plan.length, okN=state.hist.filter(h=>h&&h.ok).length, acc=Math.round(okN/tot*100);
+  const b=best[state.mode]; if(!b||state.score>b.score){ best[state.mode]={score:state.score,acc}; save("anioPlaneacion.best",best); state.newBest=true; }
+  render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderEnd(){
+  const tot=state.plan.length, done=state.hist.filter(Boolean), okN=done.filter(h=>h.ok).length, acc=Math.round(okN/tot*100);
+  const rank=acc>=90?"Director de S&OP":acc>=70?"Planeador senior":acc>=50?"Planeador junior":"Analista en formación";
+  const early=state.lost>=LIVES&&done.length<tot;
+  const mods=[...new Set(state.plan.map(p=>p.mod))];
+  const bars=mods.map(m=>{const t=state.plan.filter(p=>p.mod===m).length, o=done.filter(h=>h.mod===m&&h.ok).length; return `<div class="bar"><span>${MODN[m].split(" (")[0]}</span><div class="tr"><div class="fl" style="width:${o/t*100}%"></div></div><span class="n">${o}/${t}</span></div>`}).join("");
+  const miss=[...new Map(done.filter(h=>!h.ok).map(h=>[h.step,h])).values()];
+  app.innerHTML=`<div class="wrap" style="gap:16px">
+  <section class="panel hud">${calHtml()}</section>
+  <section class="panel end">
+    <div class="grade"><div class="big">${nf(state.score)}</div><div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">${early?"El año se cerró antes: tres quiebres de stock":"Cierre del año"}${state.newBest?" · nuevo récord":""}</span><h2>${rank}</h2><p class="muted">${okN} de ${tot} retos resueltos (${acc}%). Mejor racha: ${state.bestStreak}.</p></div></div>
+    <div class="bars">${bars}</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h3>${miss.length?"Pasos para repasar en la ruta":"Sin pasos pendientes"}</h3>
+      ${miss.length?`<div class="miss-list">${miss.map(h=>`<div class="miss-item"><span class="c">${h.step}</span><span>${STEP[h.step]} · módulo ${MODS[h.mod]} ${MODN[h.mod].split(" (")[0]}</span></div>`).join("")}</div><p class="muted" style="font-size:14px">Abre la <a href="${ATLAS}" target="_blank" rel="noopener">Ruta de Logística ↗</a> y busca cada paso en su módulo.</p>`:`<p class="muted">Todos los retos quedaron bien. Prueba otro modo o vuelve a jugar: los números cambian.</p>`}
+    </div>
+    <div class="actions"><button class="btn" id="again">Jugar otra vez</button><button class="btn ghost" id="modes">Cambiar de modo</button></div>
+  </section></div>`;
+  document.getElementById("again").onclick=()=>startGame(state.mode);
+  document.getElementById("modes").onclick=()=>{state=null;render()};
+}
+
+/* ===================================================== arranque */
+function start(data){ if(data&&data.state){ state=data.state; best=load("anioPlaneacion.best",best); } render(); }
+window.claude?.hot?.snapshot?.(()=>({state}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+<div aria-hidden="true" style="height:64px"></div><a id="cg-inicio" href="../../index.html" aria-label="Volver al inicio de Carlosg" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px 8px 14px;border-radius:999px;background:#0f172a;color:#fff;font:600 15px/1 Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(3,7,18,.45);border:1px solid #4f8bff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Inicio</a>
+</body></html>

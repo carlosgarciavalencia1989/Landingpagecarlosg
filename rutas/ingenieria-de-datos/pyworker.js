@@ -1,0 +1,23 @@
+/* Python real (Pyodide) fuera del hilo principal. Se descarga del CDN oficial solo cuando se usa. */
+const BASE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+importScripts("harness.js", BASE + "pyodide.js");
+const ready = (async () => {
+  const py = await loadPyodide({ indexURL: BASE });
+  py.runPython(HARNESS);
+  return py;
+})();
+ready.then(() => postMessage({ type: "ready" }), e => postMessage({ type: "fail", msg: String(e && e.message || e) }));
+onmessage = async ev => {
+  const { id, code, stdin, tests, echo } = ev.data;
+  let r;
+  try {
+    const py = await ready;
+    const run = py.globals.get("__run");
+    const t = py.toPy(tests || []);
+    r = JSON.parse(run(code, stdin || "", t, echo !== false));
+    t.destroy();
+  } catch (e) {
+    r = { out: "", err: { type: "Error", msg: String(e && e.message || e), line: null }, res: [] };
+  }
+  postMessage({ type: "done", id, r });
+};

@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><link rel="icon" href="../../assets/logo.svg" type="image/svg+xml"><meta name="description" content="Diccionario de Python en español con ejemplos.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diccionario Python · Carlosg</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: diccionario de consulta, gemelo del Diccionario SQL — buscador y filtros arriba, rejilla de términos, ficha completa en una ventana de detalle */
+:root{
+  --bg:#ECEFF5; --surface:#FFFFFF; --surface-2:#F4F6FA; --ink:#141A26; --muted:#5A6478; --line:#D3D9E4; --line-2:#E4E8EF;
+  --accent:#2F4BB8; --accent-ink:#FFFFFF; --accent-soft:#DFE5F8;
+  --signal:#B5660A; --signal-soft:#F7E7D2;
+  --py:#2E6A4F; --py-soft:#DCEFE4;
+  --k:#2F4BB8; --str:#A0441B; --fn:#7A3EA8; --num:#0E7468; --com:#7A8396;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"Public Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F131B; --surface:#161C27; --surface-2:#1C2330; --ink:#E4E8F0; --muted:#9AA4B8; --line:#2C3445; --line-2:#232B39;
+    --accent:#8EA2F2; --accent-ink:#0F131B; --accent-soft:#1E2848;
+    --signal:#F0A653; --signal-soft:#3A2814;
+    --py:#7CCBA2; --py-soft:#17302A;
+    --k:#8EA2F2; --str:#F0A47A; --fn:#C9A2F2; --num:#5FD1C0; --com:#7F8AA0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F131B; --surface:#161C27; --surface-2:#1C2330; --ink:#E4E8F0; --muted:#9AA4B8; --line:#2C3445; --line-2:#232B39;
+  --accent:#8EA2F2; --accent-ink:#0F131B; --accent-soft:#1E2848;
+  --signal:#F0A653; --signal-soft:#3A2814;
+  --py:#7CCBA2; --py-soft:#17302A;
+  --k:#8EA2F2; --str:#F0A47A; --fn:#C9A2F2; --num:#5FD1C0; --com:#7F8AA0;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:0 56px;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;font-weight:700;font-stretch:88%}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;letter-spacing:-.4px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+code.in{font-family:var(--f-mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line-2);border-radius:5px;padding:0 5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+header.top{display:flex;flex-direction:column;gap:8px;padding-block:26px 0}
+header.top .eyebrow{color:var(--py)}
+.prompt{font-family:var(--f-mono);font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.prompt b{color:var(--k);font-weight:600}
+.prompt i{color:var(--str);font-style:normal}
+.prompt em{color:var(--com);font-style:italic}
+.lead{max-width:72ch;color:var(--muted)}
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Fábrica de Software · Python 3.13</span>
+    <h1>Diccionario Python</h1>
+    <p class="prompt">significado = diccionario[<i>'def'</i>]  <em># → 'define una función'</em></p>
+    <p class="lead">Python explicado en palabras sencillas. Las fichas explican a fondo lo básico: qué es, cómo se lee, de qué palabra en inglés viene y cómo se pronuncia, y un ejemplo de logística línea por línea. La referencia completa lista todo lo que trae el lenguaje, con su utilidad en una frase.</p>
+  </header>
+
+<style>
+.vistas{display:flex;gap:6px;flex-wrap:wrap}
+.vistas button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center}
+.vistas button .c{font-family:var(--f-mono);font-size:12px;font-weight:400;opacity:.75}
+.vistas button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+  <nav class="vistas" aria-label="Vistas">
+    <button type="button" data-vista="fichas" aria-pressed="true">Fichas explicadas <span class="c" id="n-fichas"></span></button>
+    <button type="button" data-vista="ref" aria-pressed="false">Referencia completa <span class="c" id="n-ref"></span></button>
+  </nav>
+  <div id="vista-fichas" style="display:flex;flex-direction:column;gap:20px">
+<style>
+.tools{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line)}
+.search{font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 14px;width:100%;max-width:560px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.cats button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap;min-height:36px}
+.cats button .c{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:5px}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:13.5px;color:var(--muted)}
+</style>
+  <div class="tools">
+    <label for="q" class="eyebrow">Buscar un término</label>
+    <input id="q" class="search" type="search" placeholder="Ej.: def, lista, for, diccionario, KeyError…" autocomplete="off">
+    <div class="cats" id="cats" role="group" aria-label="Filtrar por tema"></div>
+    <p class="count" id="count"></p>
+  </div>
+
+<style>
+.group{display:flex;flex-direction:column;gap:10px}
+.group h2{font-size:clamp(22px,2.6vw,28px)}
+.group .gd{font-size:14.5px;color:var(--muted);max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.term{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;cursor:pointer;min-width:0}
+.term:hover{border-color:var(--accent)}
+.term .tt{font-family:var(--f-mono);font-weight:600;font-size:17px;color:var(--k);overflow-wrap:anywhere}
+.term .tn{font-family:var(--f-display);font-weight:700;font-stretch:88%;font-size:16.5px;line-height:1.2}
+.term .te{font-size:12.5px;color:var(--py)}
+.term .ts{font-size:14px;color:var(--muted);line-height:1.45}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+  <main id="list"></main>
+  </div>
+
+<style>
+.rtools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line)}
+.rtools label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 240px;max-width:560px}
+.rtools label{min-width:0}
+.rtools select{width:100%;max-width:100%;font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--ink);min-height:44px}
+.rtools .search{max-width:none}
+.rlead{max-width:72ch;color:var(--muted)}
+.rtab{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+.rtab th{text-align:left;font-family:var(--f-mono);font-size:11.5px;font-weight:500;letter-spacing:.5px;color:var(--muted);background:var(--surface-2);padding:9px 12px;border-bottom:1px solid var(--line)}
+.rtab td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.rtab tr:last-child td{border-bottom:0}
+.rtab td.nm{font-family:var(--f-mono);font-size:14px;color:var(--k);font-weight:600;overflow-wrap:anywhere;width:28%}
+.rtab td.gr{font-size:13px;color:var(--muted);width:20%}
+.rtab td.fi{width:1%;white-space:nowrap}
+.rtab .vf{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--accent);min-height:36px}
+.rtab tr.sep td{background:var(--py-soft);color:var(--py);font-weight:700;font-family:var(--f-display);font-stretch:88%;font-size:16px;padding:8px 12px}
+@media (max-width:640px){
+  .rtab thead{display:none}
+  .rtab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+  .rtab td{border:0;padding:0;width:auto!important}
+  .rtab td.nm{grid-column:1}.rtab td.fi{grid-column:2;grid-row:1}
+  .rtab td.ds{grid-column:1/-1}.rtab td.gr{grid-column:1/-1}
+  .rtab tr.sep{display:block}
+}
+</style>
+  <div id="vista-ref" hidden style="flex-direction:column;gap:16px">
+    <p class="rlead">Todo lo que trae Python 3.13, sin dejar nada por fuera: palabras reservadas, operadores, funciones integradas, los métodos de cada tipo, todas las excepciones, los módulos de la biblioteca estándar y los métodos especiales. Los que tienen ficha explicada llevan el botón «Ver ficha».</p>
+    <div class="rtools">
+      <label>Buscar<input id="rq" class="search" type="search" placeholder="Ej.: isdigit, datetime, KeyError, zip…" autocomplete="off"></label>
+      <label style="flex:0 1 300px">Grupo<select id="rg"><option value="">Todos los grupos</option></select></label>
+    </div>
+    <p class="count" id="rcount">Cargando la referencia…</p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nombre</th><th>Para qué sirve</th><th>Grupo</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div>
+  </div>
+
+  <footer>Python base para la Fábrica de Software (diciembre 2026). Los ejemplos usan datos de logística: guías de envío, tiendas, inventario del CEDI. Las pronunciaciones son aproximadas para hispanohablantes. Gemelo del Diccionario SQL.</footer>
+</div>
+
+<style>
+dialog.fd{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(820px,calc(100% - 24px));max-height:90vh}
+dialog.fd::backdrop{background:rgba(8,12,20,.55)}
+.fd-in{padding:22px;display:flex;flex-direction:column;gap:20px;max-height:90vh;overflow:auto}
+.fd-head{display:flex;justify-content:space-between;gap:12px;align-items:start;border-bottom:1px solid var(--line-2);padding-bottom:14px}
+.fd-head .tt{font-family:var(--f-mono);font-weight:600;font-size:clamp(22px,4vw,30px);color:var(--k);overflow-wrap:anywhere;line-height:1.2}
+.fd-head h2{font-size:clamp(22px,3vw,28px)}
+.fd-close{border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:8px 14px;cursor:pointer;flex:none;min-height:40px}
+.fd section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fd h4{font-family:var(--f-mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:500;font-stretch:100%}
+.simple{font-size:18.5px;line-height:1.5;max-width:62ch}
+.read{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 14px;border-radius:0 9px 9px 0;max-width:72ch}
+.en{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;background:var(--py-soft);border-radius:9px;padding:10px 14px}
+.en b{font-family:var(--f-mono);font-size:17px;color:var(--py)}
+.en span{font-size:15px}
+.en .pr{font-family:var(--f-mono);font-size:14px}
+.exp p+p{margin-top:8px}
+.exp{max-width:72ch}
+.ojo{border:1px solid var(--signal);background:var(--signal-soft);border-radius:9px;padding:10px 12px;font-size:15px;max-width:72ch}
+.code{border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);overflow:hidden;min-width:0}
+.code .cb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px 5px 12px;border-bottom:1px solid var(--line-2);font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.code pre{margin:0;padding:10px 12px;font-family:var(--f-mono);font-size:13.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:var(--f-body)}
+.lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ll{display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-top:1px solid var(--line-2);background:var(--surface)}
+.ll:first-child{border-top:0}
+.ll-code{display:flex;gap:10px;align-items:baseline;min-width:0;overflow-x:auto}
+.ll-code .ln{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none;width:18px;text-align:right}
+.ll-code code{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);border-radius:5px;padding:2px 6px;white-space:pre}
+.ll p{padding-left:28px;max-width:72ch;font-size:15px}
+.tk-k{color:var(--k);font-weight:600}.tk-s{color:var(--str)}.tk-f{color:var(--fn)}.tk-n{color:var(--num)}.tk-c{color:var(--com);font-style:italic}.tk-p{color:var(--signal);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion: no-preference){.term,.chip{transition:border-color .15s}}
+</style>
+<dialog id="fd" class="fd" aria-labelledby="fd-title"><div class="fd-in" id="fd-in"></div></dialog>
+
+<script>
+{
+/* ============================================================ TEMAS */
+const CATS = [
+ {id:"herr", n:"Herramientas", d:"Dónde y cómo se escribe y se ejecuta Python."},
+ {id:"tipo", n:"Tipos de dato", d:"Qué clase de valor guarda cada variable: números, texto, sí o no, vacío."},
+ {id:"oper", n:"Variables y operadores", d:"Guardar valores, hacer cuentas, comparar y armar textos."},
+ {id:"cole", n:"Colecciones", d:"Listas, diccionarios, tuplas y conjuntos: guardar muchos valores juntos."},
+ {id:"flujo", n:"Control de flujo", d:"Tomar decisiones y repetir: if, for, while."},
+ {id:"func", n:"Funciones", d:"Empaquetar pasos para reutilizarlos, y las funciones que ya trae Python."},
+ {id:"poo", n:"Clases y objetos", d:"Crear tus propios tipos de dato, como un Envío con su guía y su estado."},
+ {id:"err", n:"Errores", d:"Qué significan los errores más comunes y cómo manejarlos."},
+ {id:"mod", n:"Módulos y archivos", d:"Traer código de otros archivos y leer o escribir archivos."},
+ {id:"conc", n:"Conceptos", d:"Ideas de fondo que explican por qué Python se comporta como se comporta."}
+];
+
+/* ============================================================ TÉRMINOS
+   t: término · n: nombre en español · en: [palabra en inglés, qué significa, pronunciación aproximada]
+   s: en palabras simples · l: cómo se lee · x: sintaxis · e: explicación (párrafos)
+   ej: {code, ex[] una explicación por línea} · o: ojo · r: relacionados · a: alias de búsqueda */
+const T = [
+/* ---------- HERRAMIENTAS ---------- */
+{id:"python", c:"herr", t:"python", n:"El intérprete de Python", en:["Python","el nombre viene del grupo de comedia Monty Python, no de la serpiente","páiton"], a:"interprete ejecutar correr programa",
+ s:"El programa que lee tu código y lo ejecuta, línea por línea, de arriba abajo.",
+ l:"`python nivelacion.py` se lee: «Python, ejecuta el archivo nivelacion.py».",
+ x:"python archivo.py",
+ e:["Python es un lenguaje interpretado: no hay que convertir el código en un programa aparte antes de usarlo. El intérprete lo lee y lo va ejecutando en orden, como quien sigue una receta paso a paso.","Si una línea tiene un error, se detiene ahí: lo que estaba antes sí se ejecutó, lo de después no."],
+ ej:{code:"python nivelacion.py",ex:["Desde la terminal, ejecuta el programa que guardaste en ese archivo."]},
+ r:["consola","archivopy","colab"]},
+{id:"consola", c:"herr", t:">>>", n:"La consola interactiva", en:["REPL: Read–Eval–Print Loop","lee, evalúa, imprime y vuelve a empezar","répol"], a:"repl prompt interactivo probar",
+ s:"Una ventana donde escribes una línea de Python y te responde de inmediato. Sirve para probar cosas rápidas.",
+ l:"`>>>` se lee: «estoy listo, escríbeme algo».",
+ e:["Aparece al escribir `python` solo, sin archivo, en la terminal. Cada línea se ejecuta apenas das Enter, y el resultado sale debajo, sin necesidad de print.","Es perfecta para comprobar una cuenta o ver qué hace una función. Lo que escribes ahí no se guarda: para un programa de verdad se usa un archivo .py."],
+ ej:{code:">>> 125 // 12\n10",ex:["Escribes una operación después de >>>: ¿cuántas cajas de 12 salen de 125 unidades?","Python responde de inmediato en la línea siguiente: 10 cajas completas."]},
+ r:["python","archivopy","division"]},
+{id:"archivopy", c:"herr", t:".py", n:"Archivo de Python", en:["py, abreviatura de Python","la extensión del archivo","pi-uái"], a:"archivo script extension guardar",
+ s:"Un archivo de texto que contiene código de Python. La extensión .py le dice al computador que es Python.",
+ l:"`nivelacion.py` se lee: «el programa de nivelación, escrito en Python».",
+ e:["Un .py se puede abrir con cualquier editor de texto, aunque es mucho más cómodo uno de código como VS Code, que colorea las palabras y avisa de errores.","A un archivo .py que se ejecuta de principio a fin también se le dice «script» (guion)."],
+ r:["python","import"]},
+{id:"colab", c:"herr", t:"Colab", n:"Cuaderno en la nube", en:["notebook","cuaderno","nóutbuk"], a:"google colab jupyter notebook celda cuaderno",
+ s:"Una página web de Google donde escribes y ejecutas Python por partes, en celdas, sin instalar nada.",
+ l:"Shift + Enter se lee: «ejecuta esta celda y pasa a la siguiente».",
+ x:"Celda de código → Shift + Enter",
+ e:["Un cuaderno mezcla celdas de código con celdas de texto. Así puedes explicar lo que haces al lado del código, como en tu taller de la técnica.","Las celdas comparten la memoria: una variable creada en la celda 1 existe en la celda 2. Pero solo si ejecutaste la celda 1 antes."],
+ o:"Si reinicias el cuaderno (o se desconecta), se borra todo lo que estaba en memoria y hay que volver a ejecutar las celdas desde arriba.",
+ r:["python","variable"]},
+{id:"pip", c:"herr", t:"pip", n:"Instalador de paquetes", en:["Package Installer for Python","instalador de paquetes para Python","pip"], a:"instalar libreria paquete pandas",
+ s:"El programa que descarga e instala bibliotecas que no vienen con Python, como pandas.",
+ l:"`pip install pandas` se lee: «descarga e instala la biblioteca pandas».",
+ x:"pip install nombre_del_paquete",
+ e:["Python trae muchas herramientas incluidas, pero miles de bibliotecas extra se instalan aparte. pip las busca en un repositorio público (PyPI) y las deja listas para usar con import.","En Colab muchas ya vienen instaladas; si falta una, se escribe con un signo de admiración al inicio: `!pip install ...`."],
+ ej:{code:"pip install pandas",ex:["Instala pandas, la biblioteca para trabajar con tablas, como las hojas de Excel del inventario."]},
+ r:["import","biblioteca"]},
+{id:"comentario", c:"herr", t:"#", n:"Comentario", en:["hash (o pound sign)","numeral, almohadilla","jash"], a:"nota comentar numeral",
+ s:"Una nota para los humanos. Python ignora todo lo que va después de un numeral, hasta el final de la línea.",
+ l:"`# texto` se lee: «esto es una nota, no lo ejecutes».",
+ x:"# texto que no se ejecuta",
+ e:["Sirve para explicar por qué haces algo, no qué hace cada línea (eso ya lo dice el código). También para «apagar» una línea mientras pruebas."],
+ ej:{code:"minimo = 20  # unidades mínimas por tienda",ex:["La parte de la izquierda se ejecuta; lo que va después del # es una nota."]},
+ r:["sangria"]},
+{id:"sangria", c:"herr", t:"Sangría", n:"La indentación", en:["indentation","sangría (los espacios al inicio de la línea)","indentéishon"], a:"indentacion espacios tab bloque",
+ s:"Los espacios al inicio de una línea. En Python no son decoración: dicen qué líneas pertenecen a qué bloque.",
+ l:"Una línea con 4 espacios debajo de un `if` se lee: «esto solo pasa si se cumple la condición».",
+ x:"if condición:\n    línea dentro del bloque\nlínea fuera del bloque",
+ e:["Otros lenguajes usan llaves { } para marcar los bloques. Python usa la sangría: todo lo que está más a la derecha, debajo de una línea que termina en dos puntos, es parte de ese bloque.","La norma es usar 4 espacios por nivel. Los editores ponen esos 4 espacios solos al presionar Tab."],
+ ej:{code:"stock = 15\nif stock < 20:\n    print('Reabastecer')\nprint('Revisión terminada')",ex:["Hay 15 unidades.","Si el stock es menor que 20…","…imprime «Reabastecer». Está corrida: pertenece al if.","Esta ya no tiene espacios: se ejecuta siempre, se cumpla o no la condición."]},
+ o:"Mezclar espacios y tabulaciones, o correr una línea de más o de menos, produce IndentationError o, peor, un programa que corre pero hace otra cosa.",
+ r:["dospuntos","if","errindent"]},
+{id:"dospuntos", c:"herr", t:":", n:"Dos puntos", en:["colon","dos puntos","cólon"], a:"bloque abrir",
+ s:"Al final de una línea, anuncian que empieza un bloque: lo que sigue, con sangría, le pertenece.",
+ l:"`for tienda in tiendas:` se lee: «para cada tienda, haz lo siguiente:».",
+ e:["Los llevan al final if, elif, else, for, while, def, class, try, except y with. Si se te olvidan, Python responde con SyntaxError."],
+ ej:{code:"for tienda in tiendas:\n    print(tienda)",ex:["Los dos puntos abren el bloque del for.","Lo que va dentro, con sangría, se repite por cada tienda."]},
+ r:["sangria","errsintaxis"]},
+
+/* ---------- TIPOS DE DATO ---------- */
+{id:"int", c:"tipo", t:"int", n:"Número entero", en:["integer","entero","ínteyer"], a:"entero numero sin decimales",
+ s:"Un número sin decimales: unidades, cajas, cantidad de tiendas.",
+ l:"`unidades = 120` se lee: «unidades vale el entero 120».",
+ x:"variable = 120",
+ e:["Python lo reconoce solo: si escribes un número sin punto decimal, es un int. No tiene límite de tamaño."],
+ ej:{code:"unidades = 120\nprint(type(unidades))  # <class 'int'>",ex:["Guarda 120 unidades.","type() confirma que es un entero."]},
+ r:["float","conversion","type"]},
+{id:"float", c:"tipo", t:"float", n:"Número decimal", en:["floating point","punto flotante","flóut"], a:"decimal numero real",
+ s:"Un número con decimales: pesos en kilos, precios, porcentajes.",
+ l:"`peso_kg = 12.5` se lee: «peso_kg vale el decimal 12,5».",
+ x:"variable = 12.5",
+ e:["En Python el decimal se escribe con punto, no con coma: 12.5, nunca 12,5 (la coma separa elementos).","La división con / siempre da float, aunque el resultado sea exacto: `10 / 2` da `5.0`."],
+ ej:{code:"peso_kg = 12.5\ntotal = peso_kg * 4\nprint(total)  # 50.0",ex:["Una caja pesa 12,5 kg.","Cuatro cajas.","Da 50.0: un decimal, porque uno de los dos números era decimal."]},
+ o:"Los float son aproximados: `0.1 + 0.2` da `0.30000000000000004`. Para dinero exacto se usa el módulo decimal, la misma idea que NUMERIC en lugar de FLOAT en SQL.",
+ r:["int","round","aritmeticos"]},
+{id:"str", c:"tipo", t:"str", n:"Texto", en:["string","cadena (de caracteres)","string"], a:"texto cadena comillas",
+ s:"Texto: nombres, direcciones, números de guía. Va entre comillas simples o dobles.",
+ l:"`tienda = 'Sabaneta'` se lee: «tienda guarda el texto Sabaneta».",
+ x:"'texto'   o   \"texto\"",
+ e:["Las comillas simples y dobles funcionan igual; lo importante es abrir y cerrar con la misma.","Un número entre comillas es texto, no número: `'120'` no se puede sumar con 5. Por eso la guía 100000001 es texto: es un identificador, no una cantidad."],
+ ej:{code:"guia = '100000001'\nprint(len(guia))  # 9",ex:["La guía guardada como texto.","len() cuenta sus caracteres: 9 dígitos."]},
+ r:["fstring","conversion","len","metodostexto"]},
+{id:"bool", c:"tipo", t:"bool", n:"Sí o no", en:["Boolean (por el matemático George Boole)","booleano: verdadero o falso","búlian"], a:"verdadero falso true false booleano",
+ s:"Solo tiene dos valores: `True` (verdadero) y `False` (falso). Es la respuesta a una pregunta de sí o no.",
+ l:"`pagado = True` se lee: «¿está pagado? Sí».",
+ x:"True   False",
+ e:["Se escriben con la primera letra en mayúscula; `true` en minúscula da error.","Las comparaciones devuelven un bool: `stock < 20` da True o False. Por eso se pueden usar directo en un if."],
+ ej:{code:"stock = 15\nhay_faltante = stock < 20\nprint(hay_faltante)  # True",ex:["Hay 15 unidades.","La comparación responde una pregunta: ¿hay menos de 20?","Sí: True."]},
+ r:["comparacion","logicos","if"]},
+{id:"none", c:"tipo", t:"None", n:"Vacío, sin valor", en:["none","ninguno, nada","nan"], a:"nulo vacio null nada",
+ s:"Representa «no hay valor». Es el equivalente de NULL en SQL.",
+ l:"`conductor = None` se lee: «todavía no hay conductor».",
+ x:"variable = None\nif variable is None: ...",
+ e:["Se usa cuando algo todavía no existe, como un envío recién creado sin conductor asignado. Una función que no tiene return devuelve None.","Para preguntar si algo es None se usa `is None`, no `== None`."],
+ ej:{code:"conductor = None\nif conductor is None:\n    print('Sin asignar')",ex:["El envío aún no tiene conductor.","¿Está vacío?","Sí: avisa que falta asignarlo."]},
+ r:["return","bool"]},
+{id:"type", c:"tipo", t:"type()", n:"¿De qué tipo es?", en:["type","tipo","táip"], a:"tipo de dato saber",
+ s:"Te dice de qué tipo es un valor: int, float, str, bool, list…",
+ l:"`type(guia)` se lee: «¿qué clase de dato es guia?».",
+ x:"type(valor)",
+ e:["Es muy útil cuando algo no funciona como esperas: muchas veces el problema es que el número vino como texto, por ejemplo al leerlo de Excel o de input()."],
+ ej:{code:"cantidad = input('Unidades: ')\nprint(type(cantidad))  # <class 'str'>",ex:["El usuario escribe una cantidad…","…pero input() siempre devuelve texto, aunque escriba 120."]},
+ r:["conversion","input","int"]},
+{id:"conversion", c:"tipo", t:"int() · float() · str()", n:"Convertir de un tipo a otro", en:["cast / convert","convertir","cast / convért"], a:"convertir cast conversion texto a numero",
+ s:"Convierten un valor a otro tipo: texto a número, número a texto.",
+ l:"`int('120')` se lee: «convierte el texto 120 en el número 120».",
+ x:"int(valor)   float(valor)   str(valor)",
+ e:["Lo vas a usar todo el tiempo con datos que llegan como texto: lo que escribe un usuario, una celda de un CSV. Es la misma idea que `::` en SQL.","`int()` de un decimal corta la parte decimal (no redondea): `int(9.8)` da 9."],
+ ej:{code:"texto = '120'\nunidades = int(texto)\nprint(unidades + 30)  # 150",ex:["120 llegó como texto.","Lo convierto a entero.","Ahora sí se puede sumar: 150."]},
+ o:"Si el texto no es un número, como `int('ciento veinte')` o `int('12,5')`, Python lanza ValueError.",
+ r:["type","input","errvalue"]},
+
+/* ---------- VARIABLES Y OPERADORES ---------- */
+{id:"variable", c:"oper", t:"=", n:"Variable y asignación", en:["assignment","asignación","asáinment"], a:"variable asignar guardar igual",
+ s:"Una variable es un nombre que guarda un valor, como una etiqueta pegada a una caja. El signo = guarda el valor.",
+ l:"`stock = 120` se lee: «guarda 120 en stock» (no «stock es igual a 120»).",
+ x:"nombre = valor",
+ e:["El = no compara: asigna. Toma lo de la derecha y lo guarda con el nombre de la izquierda. Si la variable ya existía, su valor anterior se reemplaza.","Los nombres van en minúscula, con guion bajo entre palabras (`stock_minimo`), sin tildes ni espacios, y no pueden empezar con número."],
+ ej:{code:"stock = 120\nstock = stock - 45\nprint(stock)  # 75",ex:["Guarda 120 en stock.","Toma el valor actual (120), le resta 45 y guarda el resultado en la misma variable.","Ahora vale 75."]},
+ o:"Para comparar se usa ==. Escribir `if stock = 20:` es un error de sintaxis.",
+ r:["comparacion","asignacionaum","snake","tipado"]},
+{id:"aritmeticos", c:"oper", t:"+  -  *  /", n:"Operaciones aritméticas", en:["plus · minus · times · divided by","más · menos · por · dividido","plas · máinus · táims · diváided bai"], a:"suma resta multiplicacion division cuentas",
+ s:"Las cuatro operaciones: sumar, restar, multiplicar y dividir.",
+ l:"`unidades * precio` se lee: «unidades por precio».",
+ x:"a + b   a - b   a * b   a / b",
+ e:["Se respeta el orden de operaciones de siempre: primero multiplicación y división, después suma y resta. Los paréntesis cambian el orden.","El `+` también une textos: `'Bodega ' + 'Norte'` da `'Bodega Norte'`."],
+ ej:{code:"precio = 85000\nunidades = 3\ntotal = precio * unidades\nprint(total)  # 255000",ex:["Precio unitario.","Cantidad.","Multiplica.","Valor total del pedido."]},
+ r:["division","potencia","asignacionaum"]},
+{id:"division", c:"oper", t:"//  %", n:"División entera y residuo", en:["floor division · modulo","división «al piso» · módulo","flor divíshon · módiulo"], a:"division entera modulo residuo cajas sueltas",
+ s:"`//` dice cuántas veces cabe completo un número en otro; `%` dice cuánto sobra.",
+ l:"`125 // 12` se lee: «¿cuántas cajas de 12 llenas salen de 125?». `125 % 12` se lee: «¿cuántas unidades quedan sueltas?».",
+ x:"a // b   a % b",
+ e:["Es la cuenta de empaque de toda la vida. Con 125 unidades y cajas de 12: 10 cajas completas y 5 unidades sueltas.","El `%` también sirve para saber si un número es par: `n % 2 == 0`."],
+ ej:{code:"unidades = 125\ncajas = unidades // 12\nsueltas = unidades % 12\nprint(cajas, sueltas)  # 10 5",ex:["Unidades por despachar.","Cajas completas de 12: 10.","Lo que sobra: 5 unidades.","Imprime los dos valores."]},
+ r:["aritmeticos","consola"]},
+{id:"potencia", c:"oper", t:"**", n:"Potencia", en:["power","potencia","páuer"], a:"elevar exponente cuadrado",
+ s:"Eleva un número a una potencia.",
+ l:"`desviacion ** 2` se lee: «desviación al cuadrado».",
+ x:"base ** exponente",
+ e:["Aparece en estadística: la varianza es la desviación al cuadrado. `x ** 0.5` es la raíz cuadrada."],
+ ej:{code:"varianza = 9\ndesviacion = varianza ** 0.5\nprint(desviacion)  # 3.0",ex:["Varianza de la demanda.","Elevar a 0,5 es sacar raíz cuadrada.","Desviación estándar: 3."]},
+ r:["aritmeticos"]},
+{id:"asignacionaum", c:"oper", t:"+=  -=", n:"Sumar o restar sobre la misma variable", en:["augmented assignment","asignación aumentada","ógmented asáinment"], a:"incrementar acumular contador",
+ s:"Una forma corta de actualizar una variable con su propio valor.",
+ l:"`stock += 30` se lee: «súmale 30 al stock».",
+ x:"variable += valor   (igual a: variable = variable + valor)",
+ e:["Se usa mucho para acumular dentro de un ciclo: contar envíos, sumar unidades. También existen `-=`, `*=` y `/=`."],
+ ej:{code:"stock = 50\nstock += 30   # llegó un pedido\nstock -= 12   # se despachó\nprint(stock)  # 68",ex:["Stock inicial.","Entran 30 unidades.","Salen 12.","Queda en 68."]},
+ r:["variable","for"]},
+{id:"comparacion", c:"oper", t:"==  !=  <  >", n:"Comparar", en:["equal to · not equal to · less than · greater than","igual · distinto · menor · mayor","ícual tu · not ícual tu · les dan · gréiter dan"], a:"igual distinto mayor menor comparar",
+ s:"Comparan dos valores y responden True o False.",
+ l:"`stock <= minimo` se lee: «¿el stock es menor o igual al mínimo?».",
+ x:"a == b   a != b   a < b   a > b   a <= b   a >= b",
+ e:["Doble igual `==` compara; un solo `=` guarda. `!=` es «distinto de», como `<>` en SQL.","Los textos también se comparan, pero distinguen mayúsculas: `'Bello' == 'bello'` es False."],
+ ej:{code:"estado = 'Entregado'\nprint(estado == 'Entregado')  # True\nprint(estado != 'Devuelto')   # True",ex:["El estado del envío.","¿Es Entregado? Sí.","¿Es distinto de Devuelto? También."]},
+ r:["bool","if","logicos","variable"]},
+{id:"logicos", c:"oper", t:"and  or  not", n:"Y, o, no", en:["and · or · not","y · o · no","and · or · not"], a:"y o no logico condicion",
+ s:"Combinan condiciones: `and` exige las dos, `or` basta con una, `not` invierte.",
+ l:"`stock < 20 and dias_sin_venta < 30` se lee: «hay poco stock y además se ha vendido en el último mes».",
+ x:"cond1 and cond2   cond1 or cond2   not cond",
+ e:["En Python se escriben con palabras, no con símbolos como && o ||. Son los mismos AND y OR de SQL."],
+ ej:{code:"pagado = False\ncontraentrega = True\nif pagado or contraentrega:\n    print('Se puede despachar')",ex:["No está pagado por anticipado…","…pero es contraentrega.","Basta con que se cumpla una de las dos…","…así que se despacha."]},
+ r:["bool","if","comparacion"]},
+{id:"in", c:"oper", t:"in", n:"¿Está dentro?", en:["in","en, dentro de","in"], a:"pertenece contiene buscar",
+ s:"Pregunta si un valor está dentro de una lista, texto o diccionario.",
+ l:"`'Bello' in ciudades` se lee: «¿Bello está en la lista de ciudades?».",
+ x:"valor in coleccion   valor not in coleccion",
+ e:["Es el IN de SQL, pero para colecciones de Python. En un diccionario pregunta por las claves, no por los valores.","También aparece en el for, con otro papel: «para cada elemento en…»."],
+ ej:{code:"ciudades = ['Medellín', 'Bello', 'Itagüí']\nprint('Bello' in ciudades)    # True\nprint('Cali' not in ciudades)  # True",ex:["Las ciudades con cobertura.","¿Bello está? Sí.","¿Cali no está? Correcto, no está."]},
+ r:["list","dict","for"]},
+{id:"fstring", c:"oper", t:"f'…{ }…'", n:"Texto con valores adentro", en:["f-string (formatted string)","texto con formato","éf string"], a:"fstring formato texto variables imprimir",
+ s:"Un texto que empieza con f y tiene variables entre llaves; Python reemplaza cada llave por su valor.",
+ l:"`f'Faltan {faltante} unidades en {tienda}'` se lee: «arma el mensaje con el faltante y la tienda».",
+ x:"f'texto {variable} texto'",
+ e:["Es la forma más clara de armar mensajes, como el WhatsApp de cambio de estado. Dentro de las llaves puede ir cualquier expresión: `{precio * 3}`.","Con dos puntos se da formato: `{valor:,.0f}` pone separador de miles y cero decimales."],
+ ej:{code:"tienda = 'Sabaneta'\nfaltante = 35\nprint(f'Faltan {faltante} unidades en {tienda}')",ex:["La tienda.","Lo que le falta.","Imprime: Faltan 35 unidades en Sabaneta."]},
+ o:"Si olvidas la f del inicio, Python imprime las llaves tal cual: «Faltan {faltante} unidades».",
+ r:["str","print"]},
+
+/* ---------- COLECCIONES ---------- */
+{id:"list", c:"cole", t:"[ ]", n:"Lista", en:["list","lista","list"], a:"lista arreglo array corchetes",
+ s:"Una colección ordenada de valores, entre corchetes y separados por comas. Se puede cambiar.",
+ l:"`tiendas = ['Sabaneta', 'Bello', 'Itagüí']` se lee: «tiendas es una lista con tres nombres».",
+ x:"nombre = [valor1, valor2, valor3]",
+ e:["Es la estructura más usada de Python: una fila de cajas numeradas. Puede tener cualquier tipo de valor y crecer o achicarse.","Mantiene el orden en que guardaste los elementos."],
+ ej:{code:"tiendas = ['Sabaneta', 'Bello', 'Itagüí']\ntiendas.append('Envigado')\nprint(len(tiendas))  # 4",ex:["Tres tiendas.","Se agrega una al final.","Ahora hay 4."]},
+ r:["indice","append","len","for","tuple"]},
+{id:"indice", c:"cole", t:"[0]", n:"Índice: la posición", en:["index","índice","índex"], a:"posicion indice primero ultimo",
+ s:"Un número entre corchetes que dice qué elemento quieres. Se empieza a contar desde 0.",
+ l:"`tiendas[0]` se lee: «la primera tienda». `tiendas[-1]` se lee: «la última».",
+ x:"lista[posicion]",
+ e:["El primer elemento es el 0, el segundo el 1, y así. Los negativos cuentan desde el final: -1 es el último.","Con un índice también se cambia un valor: `tiendas[1] = 'Copacabana'`."],
+ ej:{code:"tiendas = ['Sabaneta', 'Bello', 'Itagüí']\nprint(tiendas[0])   # Sabaneta\nprint(tiendas[-1])  # Itagüí",ex:["Tres tiendas: posiciones 0, 1 y 2.","Posición 0: la primera.","Posición -1: la última."]},
+ o:"Pedir una posición que no existe, como `tiendas[3]` en una lista de 3, da IndexError.",
+ r:["list","slicing","errindex"]},
+{id:"slicing", c:"cole", t:"[inicio:fin]", n:"Tajada de una lista", en:["slice","rebanada, tajada","sláis"], a:"rebanar cortar parte sublista",
+ s:"Saca un pedazo de una lista o de un texto, desde una posición hasta otra.",
+ l:"`ventas[0:3]` se lee: «los tres primeros meses».",
+ x:"lista[inicio:fin]   lista[:n]   lista[-n:]",
+ e:["Incluye el inicio pero no el fin: `[0:3]` trae las posiciones 0, 1 y 2.","Si omites el inicio, arranca desde el principio; si omites el fin, llega hasta el final. `[-3:]` son los últimos tres."],
+ ej:{code:"ventas = [120, 135, 98, 140, 160, 155]\nprint(ventas[-3:])  # [140, 160, 155]",ex:["Ventas de seis meses.","Los últimos tres: la base de un promedio móvil de 3 meses."]},
+ r:["indice","list"]},
+{id:"append", c:"cole", t:".append()", n:"Agregar al final", en:["append","añadir al final","apénd"], a:"agregar añadir insertar lista",
+ s:"Agrega un elemento al final de una lista.",
+ l:"`faltantes.append('Bello')` se lee: «agrega Bello a la lista de faltantes».",
+ x:"lista.append(valor)",
+ e:["Cambia la lista original; no devuelve nada. Por eso no se escribe `lista = lista.append(x)`: eso deja la variable en None.","Es la forma típica de ir armando una lista dentro de un for."],
+ ej:{code:"faltantes = []\nfaltantes.append('Bello')\nprint(faltantes)  # ['Bello']",ex:["Empieza vacía.","Agrega una tienda con faltante.","Ya tiene un elemento."]},
+ r:["list","for","metodo","mutable"]},
+{id:"len", c:"cole", t:"len()", n:"¿Cuántos hay?", en:["length","longitud","lenz"], a:"longitud tamaño contar cantidad",
+ s:"Cuenta los elementos de una lista, las claves de un diccionario o los caracteres de un texto.",
+ l:"`len(envios)` se lee: «¿cuántos envíos hay?».",
+ x:"len(coleccion)",
+ e:["Funciona con casi cualquier colección. Es el COUNT de Python para una lista."],
+ ej:{code:"envios = ['100000001', '100000002', '100000003']\nprint(len(envios))  # 3",ex:["Tres guías.","len las cuenta."]},
+ r:["list","str","sum"]},
+{id:"tuple", c:"cole", t:"( )", n:"Tupla", en:["tuple","tupla","túpel"], a:"tupla par coordenadas inmutable",
+ s:"Como una lista, pero no se puede cambiar después de creada. Va entre paréntesis.",
+ l:"`ubicacion = (6.2088, -75.5673)` se lee: «la ubicación es la pareja latitud, longitud».",
+ x:"nombre = (valor1, valor2)",
+ e:["Se usa para datos que van juntos y no deberían cambiar por separado, como las coordenadas de un punto GPS.","Se puede «desempacar» en varias variables a la vez: `lat, lon = ubicacion`."],
+ ej:{code:"ubicacion = (6.2088, -75.5673)\nlat, lon = ubicacion\nprint(lat)  # 6.2088",ex:["Latitud y longitud de un conductor.","Desempaca la tupla en dos variables.","La latitud."]},
+ r:["list","mutable"]},
+{id:"dict", c:"cole", t:"{clave: valor}", n:"Diccionario", en:["dictionary","diccionario","díkshoneri"], a:"diccionario dict clave valor mapa",
+ s:"Una colección de parejas clave: valor. Buscas por la clave y obtienes el valor, como en un diccionario de verdad.",
+ l:"`stock['Bello']` se lee: «¿cuánto stock tiene Bello?».",
+ x:"nombre = {clave1: valor1, clave2: valor2}\nnombre[clave]",
+ e:["Es perfecto para tablas de una columna: stock por tienda, precio por SKU. La clave no se repite.","Para agregar o cambiar un valor: `stock['Envigado'] = 40`."],
+ ej:{code:"stock = {'Sabaneta': 15, 'Bello': 42}\nstock['Envigado'] = 40\nprint(stock['Bello'])  # 42",ex:["Stock por tienda.","Agrega Envigado.","Consulta por clave: Bello tiene 42."]},
+ o:"Pedir una clave que no existe, como `stock['Cali']`, da KeyError. Para evitarlo se usa .get().",
+ r:["get","items","in","errkey","list"]},
+{id:"get", c:"cole", t:".get()", n:"Buscar sin que falle", en:["get","obtener","guet"], a:"obtener valor por defecto clave",
+ s:"Busca una clave en un diccionario; si no existe, devuelve un valor de respaldo en lugar de dar error.",
+ l:"`stock.get('Cali', 0)` se lee: «dame el stock de Cali, y si no está, cero».",
+ x:"diccionario.get(clave, valor_si_no_existe)",
+ e:["Si no le das valor de respaldo y la clave no existe, devuelve None."],
+ ej:{code:"stock = {'Sabaneta': 15, 'Bello': 42}\nprint(stock.get('Cali', 0))  # 0",ex:["Stock por tienda.","Cali no está: en vez de KeyError, devuelve 0."]},
+ r:["dict","errkey","none"]},
+{id:"items", c:"cole", t:".items()", n:"Recorrer clave y valor", en:["items","elementos","áitems"], a:"recorrer diccionario keys values claves valores",
+ s:"Entrega las parejas clave y valor de un diccionario, para recorrerlas con un for.",
+ l:"`for tienda, unidades in stock.items():` se lee: «para cada tienda con sus unidades…».",
+ x:"for clave, valor in diccionario.items():",
+ e:["Tiene dos hermanos: `.keys()` entrega solo las claves y `.values()` solo los valores. `sum(stock.values())` da el stock total."],
+ ej:{code:"stock = {'Sabaneta': 15, 'Bello': 42}\nfor tienda, unidades in stock.items():\n    print(tienda, unidades)",ex:["Stock por tienda.","Recorre cada pareja…","…e imprime la tienda y sus unidades."]},
+ r:["dict","for","sum"]},
+{id:"set", c:"cole", t:"set()", n:"Conjunto sin repetidos", en:["set","conjunto","set"], a:"conjunto unico duplicados quitar repetidos",
+ s:"Una colección que no guarda repetidos ni tiene orden.",
+ l:"`set(skus)` se lee: «los SKU distintos, sin repetir».",
+ x:"set(lista)   {valor1, valor2}",
+ e:["La forma más rápida de quitar duplicados de una lista, o de saber cuántos valores distintos hay: `len(set(skus))`.","Permite operaciones de conjuntos, como qué elementos están en dos listas a la vez."],
+ ej:{code:"skus = ['SKU0001', 'SKU0004', 'SKU0001']\nprint(len(set(skus)))  # 2",ex:["Una lista con un SKU repetido.","SKU distintos: 2."]},
+ r:["list","len"]},
+{id:"comprension", c:"cole", t:"[x for x in …]", n:"Lista por comprensión", en:["list comprehension","comprensión de listas","list comprijénshon"], a:"comprension lista en una linea filtrar",
+ s:"Arma una lista nueva a partir de otra, en una sola línea, opcionalmente filtrando.",
+ l:"`[t for t in tiendas if stock[t] < 20]` se lee: «las tiendas cuyo stock es menor que 20».",
+ x:"[expresión for elemento in colección if condición]",
+ e:["Hace lo mismo que un for con append, pero más corto. Se lee casi como una frase.","Úsala cuando quepa clara en una línea; si se vuelve difícil de leer, mejor un for normal."],
+ ej:{code:"stock = {'Sabaneta': 15, 'Bello': 42, 'Itagüí': 8}\nbajas = [t for t in stock if stock[t] < 20]\nprint(bajas)  # ['Sabaneta', 'Itagüí']",ex:["Stock por tienda.","Las tiendas con menos de 20 unidades.","Resultado: Sabaneta e Itagüí."]},
+ r:["for","list","if"]},
+
+/* ---------- CONTROL DE FLUJO ---------- */
+{id:"if", c:"flujo", t:"if · elif · else", n:"Tomar decisiones", en:["if · else if · else","si · si no, si · si no","if · élif · els"], a:"condicional si sino decision",
+ s:"Ejecuta un bloque solo si se cumple una condición; `elif` revisa otra condición y `else` cubre todo lo demás.",
+ l:"`if stock == 0:` se lee: «si el stock es cero, entonces…».",
+ x:"if condición:\n    ...\nelif otra_condición:\n    ...\nelse:\n    ...",
+ e:["Python revisa de arriba abajo y entra solo en el primer bloque cuya condición se cumpla; los demás se saltan.","`elif` y `else` son opcionales. Puede haber tantos elif como necesites."],
+ ej:{code:"stock = 15\nif stock == 0:\n    estado = 'Agotado'\nelif stock < 20:\n    estado = 'Reabastecer'\nelse:\n    estado = 'OK'\nprint(estado)  # Reabastecer",ex:["Hay 15 unidades.","Si no hay nada…","…está agotado.","Si no, pero hay menos de 20…","…hay que reabastecer.","En cualquier otro caso…","…está bien.","Con 15 unidades entra en el elif: Reabastecer."]},
+ r:["comparacion","logicos","sangria","bool"]},
+{id:"for", c:"flujo", t:"for … in …", n:"Repetir para cada elemento", en:["for","para (cada)","for"], a:"ciclo bucle loop recorrer repetir",
+ s:"Repite un bloque una vez por cada elemento de una colección.",
+ l:"`for guia in guias:` se lee: «para cada guía de la lista, haz lo siguiente».",
+ x:"for elemento in coleccion:\n    ...",
+ e:["La variable del for (aquí `guia`) toma en cada vuelta el valor del siguiente elemento. El nombre lo eliges tú: conviene que sea el singular de la lista.","Es la herramienta para procesar muchos datos: todas las tiendas, todos los envíos, todas las filas de un archivo."],
+ ej:{code:"total = 0\nfor unidades in [15, 42, 8]:\n    total += unidades\nprint(total)  # 65",ex:["Empieza en cero.","Por cada cantidad de la lista…","…la suma al total.","Stock total: 65."]},
+ r:["range","while","enumerate","items","breakcont"]},
+{id:"range", c:"flujo", t:"range()", n:"Secuencia de números", en:["range","rango","réinch"], a:"rango numeros contar desde hasta",
+ s:"Genera números seguidos, para repetir algo una cantidad de veces.",
+ l:"`range(1, 4)` se lee: «del 1 al 3» (el 4 no se incluye).",
+ x:"range(fin)   range(inicio, fin)   range(inicio, fin, paso)",
+ e:["Como en las tajadas de listas, el final no se incluye: `range(3)` da 0, 1 y 2."],
+ ej:{code:"for intento in range(1, 4):\n    print(f'Intento de entrega {intento}')",ex:["Repite con intento = 1, 2 y 3 (la regla de tres intentos)…","…e imprime cada uno."]},
+ r:["for","slicing"]},
+{id:"while", c:"flujo", t:"while", n:"Repetir mientras se cumpla", en:["while","mientras","uáil"], a:"mientras ciclo bucle condicion",
+ s:"Repite un bloque mientras una condición sea verdadera.",
+ l:"`while stock < minimo:` se lee: «mientras el stock esté por debajo del mínimo, sigue…».",
+ x:"while condición:\n    ...",
+ e:["Úsalo cuando no sabes cuántas vueltas vas a dar. Si sabes cuáles elementos recorrer, el for es más claro."],
+ ej:{code:"stock = 5\nwhile stock < 20:\n    stock += 6   # entra una caja de 6\nprint(stock)  # 23",ex:["Empieza con 5.","Mientras falte para el mínimo…","…entra otra caja de 6.","Termina en 23: tres cajas."]},
+ o:"Si la condición nunca se vuelve falsa, el ciclo no termina nunca (ciclo infinito). En Colab se detiene con el botón de parar.",
+ r:["for","breakcont"]},
+{id:"breakcont", c:"flujo", t:"break · continue", n:"Salir o saltar una vuelta", en:["break · continue","romper · continuar","bréik · contíniu"], a:"salir saltar interrumpir ciclo",
+ s:"`break` termina el ciclo de una vez; `continue` salta a la siguiente vuelta.",
+ l:"`break` se lee: «ya encontré lo que buscaba, deja de buscar». `continue` se lee: «esta no, sigue con la siguiente».",
+ e:["Sirven en for y en while. Úsalos con moderación: muchos break hacen difícil seguir el código."],
+ ej:{code:"stock = {'Sabaneta': 15, 'Bello': 0, 'Itagüí': 8}\nfor tienda, unidades in stock.items():\n    if unidades == 0:\n        print('Primera agotada:', tienda)\n        break",ex:["Bello no tiene stock.","Recorre las tiendas…","…y si encuentra una sin stock…","…la reporta…","…y deja de buscar."]},
+ r:["for","while"]},
+{id:"enumerate", c:"flujo", t:"enumerate()", n:"Recorrer con número", en:["enumerate","enumerar","inúmereit"], a:"posicion numero contador indice for",
+ s:"Recorre una lista entregando el número de posición junto con cada elemento.",
+ l:"`for i, tienda in enumerate(tiendas, 1):` se lee: «para cada tienda, con su número desde 1…».",
+ x:"for posicion, elemento in enumerate(lista, inicio):",
+ e:["Evita llevar un contador a mano. El segundo valor, opcional, dice desde qué número contar."],
+ ej:{code:"tiendas = ['Sabaneta', 'Bello']\nfor i, tienda in enumerate(tiendas, 1):\n    print(i, tienda)",ex:["Dos tiendas.","Recorre con número desde 1…","…e imprime «1 Sabaneta» y «2 Bello»."]},
+ r:["for","indice"]},
+{id:"pass", c:"flujo", t:"pass", n:"No hacer nada", en:["pass","pasar","pas"], a:"vacio pendiente",
+ s:"Una línea que no hace nada. Sirve para dejar un bloque vacío que vas a llenar después.",
+ l:"`pass` se lee: «aquí va algo, pero todavía no».",
+ e:["Python no permite bloques vacíos: un if, def o class necesita al menos una línea dentro. pass ocupa ese lugar."],
+ ej:{code:"def calcular_curva():\n    pass  # pendiente",ex:["Una función que todavía no escribes…","…queda declarada sin hacer nada."]},
+ r:["def","sangria"]},
+
+/* ---------- FUNCIONES ---------- */
+{id:"def", c:"func", t:"def", n:"Definir una función", en:["define","definir","def"], a:"funcion definir crear reutilizar",
+ s:"Crea una función: un bloque de pasos con nombre que puedes usar las veces que quieras.",
+ l:"`def calcular_faltante(stock, minimo):` se lee: «defino la función calcular_faltante, que recibe el stock y el mínimo».",
+ x:"def nombre(parametros):\n    ...\n    return resultado",
+ e:["Es como una receta guardada: la escribes una vez y después solo la llamas por su nombre. Así no repites código y, si hay que corregir algo, se corrige en un solo lugar.","Definirla no la ejecuta: se ejecuta cuando la llamas, con paréntesis: `calcular_faltante(15, 20)`."],
+ ej:{code:"def calcular_faltante(stock, minimo):\n    return max(minimo - stock, 0)\nprint(calcular_faltante(15, 20))  # 5",ex:["Define la función y sus dos datos de entrada.","Devuelve cuánto falta, sin bajar de cero.","La llama con 15 de stock y 20 de mínimo: faltan 5."]},
+ r:["return","parametros","defecto","lambda","alcance"]},
+{id:"parametros", c:"func", t:"Parámetros y argumentos", n:"Los datos que recibe una función", en:["parameters · arguments","parámetros · argumentos","parámeters · árguiuments"], a:"parametro argumento entrada recibir",
+ s:"Los parámetros son los nombres que espera la función; los argumentos, los valores reales que le pasas al llamarla.",
+ l:"En `calcular_faltante(15, 20)`, se lee: «stock vale 15 y mínimo vale 20».",
+ x:"def f(parametro1, parametro2): ...\nf(argumento1, argumento2)",
+ e:["Los argumentos se asignan en orden: el primero al primer parámetro, el segundo al segundo. También se pueden pasar con su nombre, y entonces el orden no importa."],
+ ej:{code:"def mensaje(guia, estado):\n    return f'Tu envío {guia} está: {estado}'\nprint(mensaje('100000003', 'En ruta de entrega'))",ex:["Dos parámetros: guía y estado.","Arma el texto del WhatsApp.","Le pasa los dos argumentos."]},
+ r:["def","kwargs","defecto"]},
+{id:"return", c:"func", t:"return", n:"Devolver un resultado", en:["return","devolver, regresar","ritérn"], a:"devolver resultado salida",
+ s:"Termina la función y entrega un valor a quien la llamó.",
+ l:"`return faltante` se lee: «entrega el faltante y termina».",
+ x:"return valor",
+ e:["Lo que viene después de un return, dentro de la función, ya no se ejecuta.","Si la función no tiene return, devuelve None. No es lo mismo devolver que imprimir: print muestra en pantalla, return entrega el valor para seguir usándolo."],
+ ej:{code:"def cajas(unidades, por_caja):\n    return unidades // por_caja\ntotal = cajas(125, 12) + 2\nprint(total)  # 12",ex:["Define la función.","Devuelve las cajas completas.","Como devuelve el valor, se puede seguir usando en una cuenta.","10 cajas + 2 = 12."]},
+ o:"Error clásico: usar print dentro de la función en lugar de return. La pantalla muestra el número, pero la variable que recibe el resultado queda en None.",
+ r:["def","print","none"]},
+{id:"defecto", c:"func", t:"param=valor", n:"Valor por defecto", en:["default value","valor por defecto","difólt váliu"], a:"defecto opcional predeterminado",
+ s:"Un valor que toma un parámetro si no le pasas ninguno al llamar la función.",
+ l:"`def cajas(unidades, por_caja=12):` se lee: «si no me dices cuántas por caja, uso 12».",
+ x:"def f(parametro=valor): ...",
+ e:["Vuelve opcional ese parámetro. Es la misma idea del DEFAULT en SQL.","Los parámetros con valor por defecto van después de los que no tienen."],
+ ej:{code:"def cajas(unidades, por_caja=12):\n    return unidades // por_caja\nprint(cajas(125))     # 10\nprint(cajas(125, 6))  # 20",ex:["Si no se indica, la caja es de 12.","Cajas completas.","Sin segundo argumento: usa 12.","Con cajas de 6: 20."]},
+ r:["parametros","kwargs"]},
+{id:"kwargs", c:"func", t:"f(nombre=valor)", n:"Argumentos con nombre", en:["keyword arguments","argumentos por palabra clave","kíuord árguiuments"], a:"argumento nombre clave",
+ s:"Pasar un argumento diciendo a qué parámetro va, para no depender del orden.",
+ l:"`cajas(por_caja=6, unidades=125)` se lee: «cajas de 6, para 125 unidades».",
+ x:"funcion(parametro=valor)",
+ e:["Hace el código más claro cuando una función recibe muchos datos: se lee qué es cada número sin ir a mirar la definición."],
+ ej:{code:"print(cajas(por_caja=6, unidades=125))  # 20",ex:["Aunque van en otro orden, cada valor llega a su parámetro."]},
+ r:["parametros","defecto"]},
+{id:"lambda", c:"func", t:"lambda", n:"Función de una línea", en:["lambda (la letra griega λ)","lambda","lámda"], a:"funcion anonima corta",
+ s:"Una función pequeña, sin nombre, escrita en una sola línea. Se usa casi siempre para decirle a otra función cómo ordenar o filtrar.",
+ l:"`lambda t: t[1]` se lee: «dada una pareja t, usa su segundo valor».",
+ x:"lambda parametros: expresión",
+ e:["No lleva return: devuelve directamente el resultado de la expresión. Si necesitas más de una línea, usa def."],
+ ej:{code:"stock = [('Sabaneta', 15), ('Bello', 42), ('Itagüí', 8)]\nprint(sorted(stock, key=lambda t: t[1]))",ex:["Parejas tienda y unidades.","Ordena por las unidades (posición 1), de menor a mayor: Itagüí primero."]},
+ r:["sorted","def"]},
+{id:"alcance", c:"func", t:"Ámbito", n:"Dónde existe una variable", en:["scope","alcance, ámbito","scóup"], a:"scope local global variable",
+ s:"Una variable creada dentro de una función solo existe dentro de esa función.",
+ l:"Se lee: «lo que nace en la función, se queda en la función».",
+ e:["Las variables de adentro son locales: se crean al llamar la función y desaparecen al terminar. Por eso, para sacar un resultado se usa return.","Una función sí puede leer variables de afuera, pero lo más limpio es pasarle todo lo que necesita como parámetro."],
+ ej:{code:"def calcular():\n    faltante = 5\ncalcular()\nprint(faltante)  # NameError",ex:["Una función…","…crea una variable local.","Se ejecuta…","…pero afuera la variable no existe: NameError."]},
+ r:["def","return","errname"]},
+{id:"print", c:"func", t:"print()", n:"Mostrar en pantalla", en:["print","imprimir","prínt"], a:"imprimir mostrar salida pantalla",
+ s:"Muestra valores en la pantalla.",
+ l:"`print(total)` se lee: «muéstrame el total».",
+ x:"print(valor1, valor2, ...)",
+ e:["Puede recibir varios valores separados por comas, y los muestra separados por un espacio.","Es la herramienta número uno para revisar qué está pasando: imprimir una variable a mitad del programa para ver cuánto vale."],
+ ej:{code:"print('Guía', '100000001', 'entregada')",ex:["Imprime: Guía 100000001 entregada."]},
+ r:["return","fstring","input"]},
+{id:"input", c:"func", t:"input()", n:"Pedir un dato al usuario", en:["input","entrada","ínput"], a:"pedir leer teclado entrada",
+ s:"Muestra una pregunta, espera a que el usuario escriba algo y lo devuelve como texto.",
+ l:"`input('Guía: ')` se lee: «pregunta la guía y espera la respuesta».",
+ x:"variable = input('pregunta')",
+ e:["Siempre devuelve texto (str), aunque el usuario escriba un número. Para hacer cuentas hay que convertirlo con int() o float()."],
+ ej:{code:"texto = input('Unidades recibidas: ')\nunidades = int(texto)",ex:["Pregunta y guarda lo escrito, como texto.","Lo convierte a número para poder sumarlo."]},
+ r:["conversion","type","print"]},
+{id:"sum", c:"func", t:"sum() · max() · min()", n:"Sumar, máximo y mínimo", en:["sum · maximum · minimum","suma · máximo · mínimo","sam · máximum · mínimum"], a:"sumar total maximo minimo",
+ s:"Funciones que ya trae Python para sumar una colección o encontrar su mayor o menor valor.",
+ l:"`sum(ventas)` se lee: «el total de las ventas».",
+ x:"sum(coleccion)   max(coleccion)   min(coleccion)",
+ e:["Son funciones integradas (built-in): no hay que importarlas. Con len, dan un promedio: `sum(ventas) / len(ventas)`.","max y min también comparan valores sueltos: `max(minimo - stock, 0)`."],
+ ej:{code:"ventas = [120, 135, 98]\nprint(sum(ventas) / len(ventas))  # 117.66…\nprint(max(ventas))  # 135",ex:["Ventas de tres meses.","Promedio: total entre cantidad.","El mejor mes."]},
+ r:["len","sorted","round"]},
+{id:"sorted", c:"func", t:"sorted()", n:"Ordenar", en:["sorted","ordenado","sórted"], a:"ordenar orden ascendente descendente",
+ s:"Devuelve una lista nueva ordenada, sin cambiar la original.",
+ l:"`sorted(ventas, reverse=True)` se lee: «las ventas de mayor a menor».",
+ x:"sorted(coleccion)   sorted(coleccion, key=..., reverse=True)",
+ e:["Por defecto ordena de menor a mayor. `reverse=True` invierte el orden y `key` dice por qué ordenar, como el ORDER BY de SQL."],
+ ej:{code:"ventas = [120, 135, 98]\nprint(sorted(ventas, reverse=True))  # [135, 120, 98]",ex:["Ventas de tres meses.","De mayor a menor."]},
+ r:["lambda","sum","list"]},
+{id:"round", c:"func", t:"round()", n:"Redondear", en:["round","redondear","ráund"], a:"redondear decimales",
+ s:"Redondea un número a cierta cantidad de decimales.",
+ l:"`round(117.666, 1)` se lee: «redondea a un decimal».",
+ x:"round(numero, decimales)",
+ e:["Sin el segundo valor, redondea al entero."],
+ ej:{code:"print(round(117.666, 1))  # 117.7\nprint(round(2.5))         # 2",ex:["Un decimal.","¡Ojo! Da 2, no 3."]},
+ o:"Python redondea los .5 al par más cercano (redondeo bancario): `round(2.5)` da 2 y `round(3.5)` da 4. Para cantidades de unidades a pedir, normalmente se redondea hacia arriba con `math.ceil`.",
+ r:["float","biblioteca"]},
+{id:"metodostexto", c:"func", t:".upper() · .strip() · .split()", n:"Herramientas para texto", en:["upper · strip · split","mayúsculas · quitar (espacios) · partir","ápper · strip · split"], a:"mayusculas minusculas espacios dividir texto lower replace",
+ s:"Funciones que traen los textos para limpiarlos y partirlos.",
+ l:"`' bello '.strip().title()` se lee: «quítale los espacios y ponle mayúscula inicial».",
+ x:"texto.upper()  texto.lower()  texto.strip()  texto.split(',')  texto.replace('a', 'b')",
+ e:["Son métodos: se escriben después del texto con un punto. Devuelven un texto nuevo; el original no cambia.","Son la herramienta de limpieza de datos: el mismo problema de «Medellín» y «medellin» que resolvimos en la base de datos."],
+ ej:{code:"ciudad = '  medellín '\nprint(ciudad.strip().title())  # Medellín\nprint('SKU0001;SKU0004'.split(';'))",ex:["Un texto sucio, con espacios y en minúscula.","Lo limpia: Medellín.","Parte un texto en una lista: ['SKU0001', 'SKU0004']."]},
+ r:["str","metodo","isdigit"]},
+{id:"isdigit", c:"func", t:".isdigit()", n:"¿Son solo dígitos?", en:["is digit","¿es dígito?","is díyit"], a:"validar numero digitos texto isalpha isnumeric verificar",
+ s:"Pregunta si un texto está formado solo por dígitos (0 al 9). Responde True o False.",
+ l:"`guia.isdigit()` se lee: «¿la guía tiene solo dígitos?».",
+ x:"texto.isdigit()",
+ e:["Es la herramienta para validar antes de convertir: si `texto.isdigit()` es True, `int(texto)` no va a fallar. Así evitas el ValueError sin necesidad de try.","Es la misma regla que pusimos en la base de datos para el número de guía (`~ '^[0-9]+$'`), pero en Python. Tiene hermanos que funcionan igual: `.isalpha()` (¿solo letras?), `.isspace()` (¿solo espacios?) e `.isupper()` (¿todo en mayúscula?)."],
+ ej:{code:"guia = '100000001'\nprint(guia.isdigit() and len(guia) == 9)  # True\ncantidad = '12.5'\nprint(cantidad.isdigit())  # False",ex:["Una guía escrita por el usuario.","¿Son solo dígitos y son 9? Sí: tiene el formato correcto.","Una cantidad con punto decimal.","False: el punto no es un dígito."]},
+ o:"Da False con negativos (`'-5'`), decimales (`'12.5'`), espacios (`' 120'`) y texto vacío (`''`). Si el dato puede traer espacios, límpialo primero: `texto.strip().isdigit()`.",
+ r:["metodostexto","conversion","errvalue","tryexcept"]},
+
+/* ---------- CLASES Y OBJETOS ---------- */
+{id:"class", c:"poo", t:"class", n:"Clase: un molde", en:["class","clase","clas"], a:"clase molde objeto poo programacion orientada",
+ s:"Un molde para crear objetos que tienen sus propios datos y sus propias acciones.",
+ l:"`class Envio:` se lee: «así es un Envío».",
+ x:"class Nombre:\n    def __init__(self, ...):\n        ...",
+ e:["Si una tabla de SQL describe cómo es una fila, una clase describe cómo es un objeto: qué datos tiene (atributos) y qué sabe hacer (métodos).","Los nombres de clase van con mayúscula inicial: `Envio`, `Conductor`."],
+ ej:{code:"class Envio:\n    def __init__(self, guia):\n        self.guia = guia\n        self.estado = 'Creado'",ex:["El molde de un envío.","Cuando se crea uno, recibe su guía…","…la guarda…","…y nace en estado Creado."]},
+ r:["objeto","init","self","atributo","metodo"]},
+{id:"objeto", c:"poo", t:"Objeto", n:"Una instancia del molde", en:["instance · object","instancia · objeto","ínstans · óbyect"], a:"instancia objeto crear",
+ s:"Una cosa concreta creada a partir de una clase, con sus propios valores.",
+ l:"`e1 = Envio('100000001')` se lee: «crea un envío con la guía 100000001».",
+ x:"variable = Clase(argumentos)",
+ e:["De un mismo molde salen muchos objetos independientes: cada envío tiene su guía y su estado.","En Python todo es un objeto: una lista, un texto y un número también lo son. Por eso tienen métodos, como `.append()`."],
+ ej:{code:"e1 = Envio('100000001')\ne2 = Envio('100000002')\nprint(e1.estado)  # Creado",ex:["Primer envío.","Segundo envío, independiente del primero.","El estado del primero."]},
+ r:["class","atributo"]},
+{id:"init", c:"poo", t:"__init__", n:"Lo que pasa al crear el objeto", en:["initialize","inicializar","init (se le dice «dánder init», por los dobles guiones bajos)"], a:"constructor init inicializar",
+ s:"Un método especial que se ejecuta solo, en el momento en que se crea un objeto. Ahí se le ponen sus datos iniciales.",
+ l:"`def __init__(self, guia):` se lee: «al crear un envío, recibe su guía».",
+ x:"def __init__(self, parametros):\n    self.atributo = valor",
+ e:["Los dobles guiones bajos a cada lado marcan los métodos especiales de Python. Nunca lo llamas tú directamente: Python lo llama cuando escribes `Envio('100000001')`."],
+ ej:{code:"def __init__(self, guia, ciudad):\n    self.guia = guia\n    self.ciudad = ciudad",ex:["Al crear un envío recibe guía y ciudad…","…guarda la guía en el objeto…","…y la ciudad."]},
+ r:["class","self","defecto"]},
+{id:"self", c:"poo", t:"self", n:"El objeto mismo", en:["self","sí mismo","self"], a:"self este objeto",
+ s:"Dentro de una clase, self es el objeto con el que se está trabajando en ese momento.",
+ l:"`self.estado = 'Entregado'` se lee: «el estado de este envío pasa a Entregado».",
+ e:["Es el primer parámetro de todo método. No lo pasas tú al llamar: Python lo pone solo. Cuando escribes `e1.entregar()`, dentro del método self es e1.","Sin self, la variable sería local y se perdería al terminar el método."],
+ ej:{code:"def entregar(self):\n    self.estado = 'Entregado'",ex:["Un método: recibe el envío como self…","…y le cambia su propio estado."]},
+ r:["init","metodo","atributo"]},
+{id:"atributo", c:"poo", t:"objeto.atributo", n:"Atributo: un dato del objeto", en:["attribute","atributo","átribiut"], a:"atributo propiedad dato campo punto",
+ s:"Un dato guardado dentro de un objeto. Se lee y se cambia con un punto.",
+ l:"`e1.guia` se lee: «la guía del envío e1».",
+ x:"objeto.atributo",
+ e:["Los atributos son como las columnas de una fila: cada objeto tiene su propio valor."],
+ ej:{code:"print(e1.guia)  # 100000001",ex:["Lee el atributo guia del objeto e1."]},
+ r:["self","metodo","class"]},
+{id:"metodo", c:"poo", t:"objeto.metodo()", n:"Método: una acción del objeto", en:["method","método","mézod"], a:"metodo accion funcion de objeto",
+ s:"Una función que pertenece a un objeto. Se llama con un punto y paréntesis.",
+ l:"`e1.entregar()` se lee: «envío e1, entrégate».",
+ x:"objeto.metodo(argumentos)",
+ e:["Se define con def dentro de la clase. Ya los usas con los tipos de Python: `tiendas.append('Bello')` es el método append de una lista."],
+ ej:{code:"e1.entregar()\nprint(e1.estado)  # Entregado",ex:["Llama al método…","…y el estado del objeto cambió."]},
+ r:["self","class","append"]},
+
+/* ---------- ERRORES ---------- */
+{id:"traceback", c:"err", t:"Traceback", n:"Cómo leer un error", en:["traceback","rastreo hacia atrás","tréisbak"], a:"error leer mensaje rastreo",
+ s:"El mensaje que muestra Python cuando algo falla. Se lee de abajo hacia arriba.",
+ l:"La última línea se lee: «qué pasó». Las de arriba: «por dónde venía cuando pasó».",
+ e:["La última línea dice el tipo de error y su explicación, como `KeyError: 'Cali'`. Justo encima aparece la línea de tu código que falló, con su número (`line 12`).","Las líneas de más arriba muestran el camino de llamadas (qué función llamó a cuál). Al empezar, concéntrate en las dos últimas."],
+ ej:{code:"Traceback (most recent call last):\n  File \"nivelacion.py\", line 3, in <module>\n    print(stock['Cali'])\nKeyError: 'Cali'",ex:["Encabezado: «rastreo, la llamada más reciente al final».","En qué archivo y en qué línea: la 3.","La línea exacta que falló.","Qué pasó: la clave 'Cali' no existe en el diccionario."]},
+ r:["tryexcept","errkey","errsintaxis"]},
+{id:"tryexcept", c:"err", t:"try · except", n:"Manejar un error", en:["try · except","intentar · excepto (si pasa)","trái · iksépt"], a:"manejar error excepcion intentar capturar",
+ s:"Intenta ejecutar un bloque y, si ocurre cierto error, en vez de detener el programa hace otra cosa.",
+ l:"Se lee: «intenta esto; si falla por este motivo, haz esto otro».",
+ x:"try:\n    ...\nexcept TipoDeError:\n    ...",
+ e:["Sirve para datos que pueden venir mal, como una cantidad escrita con letras. Nombra siempre el error que esperas; un except sin tipo esconde también los errores que no esperabas.","Opcionalmente se agrega `finally:`, un bloque que se ejecuta siempre, falle o no."],
+ ej:{code:"try:\n    unidades = int('doce')\nexcept ValueError:\n    unidades = 0\n    print('Cantidad inválida, se registra 0')",ex:["Intenta…","…convertir un texto que no es número.","Si falla por ValueError…","…usa 0…","…y avisa."]},
+ r:["raise","errvalue","traceback"]},
+{id:"raise", c:"err", t:"raise", n:"Lanzar un error a propósito", en:["raise","levantar, lanzar","réis"], a:"lanzar error validar excepcion",
+ s:"Detiene el programa con un error que tú defines, cuando un dato no cumple una regla.",
+ l:"`raise ValueError('Medio de pago no permitido')` se lee: «detente: ese medio de pago no vale».",
+ x:"raise TipoDeError('mensaje')",
+ e:["Es la versión en Python de un CHECK de SQL: la función se niega a seguir con datos inválidos. Así el error aparece donde se origina y no más adelante, disfrazado."],
+ ej:{code:"def registrar_pago(medio):\n    if medio not in ('Efectivo', 'Transferencia'):\n        raise ValueError(f'Medio no permitido: {medio}')",ex:["Función que registra el medio de pago.","Si no es uno de los dos permitidos…","…se detiene con un error claro."]},
+ r:["tryexcept","errvalue"]},
+{id:"errsintaxis", c:"err", t:"SyntaxError", n:"Error de escritura", en:["syntax error","error de sintaxis","síntax érror"], a:"sintaxis error de escritura",
+ s:"El código está mal escrito: Python no entiende la «gramática» de la línea.",
+ l:"Se lee: «no entiendo cómo está escrito esto».",
+ e:["Causas comunes: faltan los dos puntos al final de un if o def, un paréntesis o comilla sin cerrar, o `=` donde iba `==`. La flecha `^` señala dónde se confundió Python.","Se detecta antes de ejecutar: no corre ni una línea del archivo."],
+ ej:{code:"if stock < 20\n    print('Reabastecer')",ex:["Faltan los dos puntos al final: SyntaxError.","Esta línea ni siquiera llega a ejecutarse."]},
+ r:["dospuntos","traceback","errindent"]},
+{id:"errindent", c:"err", t:"IndentationError", n:"Sangría incorrecta", en:["indentation error","error de sangría","indentéishon érror"], a:"sangria espacios error",
+ s:"Una línea tiene más o menos espacios al inicio de los que debería.",
+ l:"Se lee: «no sé a qué bloque pertenece esta línea».",
+ e:["Pasa al olvidar la sangría después de dos puntos, o al mezclar espacios y tabulaciones. Usa siempre 4 espacios y deja que el editor los ponga."],
+ ej:{code:"for tienda in tiendas:\nprint(tienda)",ex:["Abre el bloque del for…","…pero la línea siguiente no tiene sangría: IndentationError."]},
+ r:["sangria","errsintaxis"]},
+{id:"errname", c:"err", t:"NameError", n:"Nombre que no existe", en:["name error","error de nombre","néim érror"], a:"variable no definida nombre",
+ s:"Usaste un nombre (variable o función) que Python no conoce.",
+ l:"`NameError: name 'stok' is not defined` se lee: «no conozco nada llamado stok».",
+ e:["Causas: un error de digitación, usar la variable antes de crearla, usar una variable local fuera de su función, o en Colab no haber ejecutado la celda donde se creó."],
+ ej:{code:"stock = 20\nprint(stok)",ex:["Se crea stock.","Se escribió stok, sin la c: NameError."]},
+ r:["variable","alcance","colab"]},
+{id:"errtype", c:"err", t:"TypeError", n:"Tipo equivocado", en:["type error","error de tipo","táip érror"], a:"tipo incompatible sumar texto numero",
+ s:"Hiciste una operación con un tipo de dato que no la permite, como sumar texto y número.",
+ l:"`TypeError: can only concatenate str (not \"int\") to str` se lee: «no puedo pegarle un número a un texto».",
+ e:["La causa más común: un número que llegó como texto (de input o de un archivo). Se arregla convirtiendo con int(), float() o str(), o usando una f-string."],
+ ej:{code:"guia = '100000001'\nprint('Guía ' + guia + ' con ' + 3 + ' intentos')",ex:["La guía es texto.","3 es un número: no se puede pegar con + a un texto. TypeError. Arreglo: str(3) o una f-string."]},
+ r:["conversion","fstring","type"]},
+{id:"errvalue", c:"err", t:"ValueError", n:"Valor inválido", en:["value error","error de valor","váliu érror"], a:"valor invalido convertir",
+ s:"El tipo es correcto, pero el valor no sirve, como convertir «doce» a número.",
+ l:"`ValueError: invalid literal for int() with base 10: 'doce'` se lee: «'doce' no es un número entero».",
+ e:["Aparece mucho al limpiar datos: celdas con texto donde iba una cantidad, o decimales escritos con coma (`'12,5'`)."],
+ ej:{code:"print(int('12,5'))",ex:["La coma no es un separador decimal válido en Python: ValueError. Arreglo: reemplazar la coma por punto y usar float."]},
+ r:["conversion","tryexcept","raise"]},
+{id:"errkey", c:"err", t:"KeyError", n:"Clave que no existe", en:["key error","error de clave","ki érror"], a:"clave diccionario no existe",
+ s:"Pediste a un diccionario una clave que no tiene.",
+ l:"`KeyError: 'Cali'` se lee: «no tengo ninguna clave llamada Cali».",
+ e:["Se evita preguntando antes con `in` o usando `.get()` con un valor de respaldo. Ojo con mayúsculas, tildes y espacios: 'Itagüí' e 'Itagui' son claves distintas."],
+ ej:{code:"stock = {'Sabaneta': 15}\nprint(stock['Cali'])",ex:["Solo existe Sabaneta.","Cali no está: KeyError."]},
+ r:["dict","get","in"]},
+{id:"errindex", c:"err", t:"IndexError", n:"Posición fuera de la lista", en:["index error","error de índice","índex érror"], a:"indice fuera de rango lista",
+ s:"Pediste una posición que la lista no tiene.",
+ l:"`IndexError: list index out of range` se lee: «esa posición se sale de la lista».",
+ e:["Recuerda que se cuenta desde 0: en una lista de 3 elementos, la última posición es la 2."],
+ ej:{code:"tiendas = ['Sabaneta', 'Bello', 'Itagüí']\nprint(tiendas[3])",ex:["Posiciones 0, 1 y 2.","La 3 no existe: IndexError."]},
+ r:["indice","len"]},
+{id:"errzero", c:"err", t:"ZeroDivisionError", n:"División por cero", en:["zero division error","error de división por cero","sírou divíshon érror"], a:"dividir cero",
+ s:"Intentaste dividir entre cero.",
+ l:"Se lee: «no se puede dividir entre cero».",
+ e:["Pasa al calcular indicadores con un denominador vacío, como la rotación de un producto sin ventas o un promedio de una lista vacía. Hay que revisar el denominador antes de dividir."],
+ ej:{code:"ventas = []\npromedio = sum(ventas) / len(ventas)",ex:["Un producto sin ventas registradas.","len da 0: ZeroDivisionError."]},
+ r:["aritmeticos","if"]},
+
+/* ---------- MÓDULOS Y ARCHIVOS ---------- */
+{id:"import", c:"mod", t:"import", n:"Traer un módulo", en:["import","importar","ímport"], a:"importar modulo biblioteca libreria",
+ s:"Trae a tu programa las herramientas de otro archivo o biblioteca.",
+ l:"`import math` se lee: «trae la caja de herramientas de matemáticas».",
+ x:"import modulo\nmodulo.funcion()",
+ e:["Después de importar, las herramientas se usan con el nombre del módulo y un punto: `math.ceil(10.2)`.","Los import van al principio del archivo."],
+ ej:{code:"import math\ncajas = math.ceil(125 / 12)\nprint(cajas)  # 11",ex:["Trae el módulo de matemáticas.","ceil redondea hacia arriba: para 125 unidades se necesitan 11 cajas, aunque la última no vaya llena.","11."]},
+ r:["fromimport","as","biblioteca","pip"]},
+{id:"fromimport", c:"mod", t:"from … import …", n:"Traer solo una herramienta", en:["from","desde","from"], a:"importar desde",
+ s:"Trae una herramienta específica de un módulo, para usarla sin el nombre del módulo adelante.",
+ l:"`from datetime import date` se lee: «del módulo datetime, trae solo date».",
+ x:"from modulo import herramienta",
+ e:["Es más corto de escribir después: `date.today()` en vez de `datetime.date.today()`."],
+ ej:{code:"from datetime import date\nprint(date.today())",ex:["Trae solo el tipo date.","La fecha de hoy."]},
+ r:["import","as"]},
+{id:"as", c:"mod", t:"as", n:"Ponerle un apodo", en:["as","como","as"], a:"alias apodo renombrar",
+ s:"Le pone un nombre corto a lo que importas.",
+ l:"`import pandas as pd` se lee: «trae pandas y llámalo pd».",
+ x:"import modulo as apodo",
+ e:["Algunos apodos son convención y los verás en todas partes: `pd` para pandas, `np` para numpy. Es el mismo AS de SQL."],
+ ej:{code:"import pandas as pd",ex:["De aquí en adelante, pandas se escribe pd."]},
+ r:["import","fromimport"]},
+{id:"biblioteca", c:"mod", t:"Módulo · biblioteca", n:"Cajas de herramientas", en:["module · library","módulo · biblioteca","módiul · láibreri"], a:"modulo libreria biblioteca estandar math datetime csv",
+ s:"Un módulo es un archivo .py con herramientas; una biblioteca es un conjunto de módulos. Python trae muchas incluidas.",
+ l:"Se lee: «no reinventes: alguien ya lo programó».",
+ e:["La biblioteca estándar viene con Python: `math` (matemáticas), `datetime` (fechas), `csv` (archivos CSV), `random`, `statistics`. Otras se instalan con pip, como pandas.","Un archivo tuyo también es un módulo: si guardas funciones en `reglas.py`, otro archivo las trae con `import reglas`."],
+ r:["import","pip","archivopy"]},
+{id:"withopen", c:"mod", t:"with open()", n:"Abrir un archivo", en:["with · open","con · abrir","uíz · óupen"], a:"archivo leer escribir abrir csv txt",
+ s:"Abre un archivo para leerlo o escribirlo, y lo cierra solo al terminar el bloque.",
+ l:"`with open('tiendas.txt') as f:` se lee: «abre tiendas.txt, llámalo f, y ciérralo al terminar».",
+ x:"with open('archivo', 'r', encoding='utf-8') as f:\n    ...",
+ e:["El segundo valor es el modo: 'r' leer, 'w' escribir (borra lo que había), 'a' agregar al final.","`encoding='utf-8'` evita que se dañen las tildes y la ñ, el mismo problema de la consola de psql."],
+ ej:{code:"with open('tiendas.txt', encoding='utf-8') as f:\n    for linea in f:\n        print(linea.strip())",ex:["Abre el archivo con soporte para tildes.","Recorre cada línea…","…y la imprime sin el salto de línea del final."]},
+ r:["for","metodostexto","biblioteca"]},
+{id:"main", c:"mod", t:"if __name__ == '__main__':", n:"Lo que solo corre al ejecutar el archivo", en:["main","principal","méin"], a:"main principal punto de entrada",
+ s:"Un bloque que se ejecuta cuando corres el archivo directamente, pero no cuando otro archivo lo importa.",
+ l:"Se lee: «si este archivo es el programa principal, haz esto».",
+ x:"if __name__ == '__main__':\n    ...",
+ e:["Permite que un archivo sirva para las dos cosas: como programa que se ejecuta y como caja de funciones que otros importan sin que se ejecute todo."],
+ ej:{code:"def calcular_faltante(stock, minimo):\n    return max(minimo - stock, 0)\nif __name__ == '__main__':\n    print(calcular_faltante(15, 20))",ex:["Una función reutilizable…","…que otros archivos pueden importar.","Solo al ejecutar este archivo directamente…","…se hace una prueba rápida."]},
+ r:["import","def"]},
+
+/* ---------- CONCEPTOS ---------- */
+{id:"mutable", c:"conc", t:"Mutable · inmutable", n:"Lo que se puede cambiar y lo que no", en:["mutable · immutable","cambiable · no cambiable","miútabol · imiútabol"], a:"mutable inmutable cambiar",
+ s:"Las listas, diccionarios y conjuntos se pueden modificar; los números, textos y tuplas no.",
+ l:"Se lee: «una lista se edita; un texto se reemplaza».",
+ e:["Cuando «cambias» un texto, por ejemplo con .upper(), en realidad se crea uno nuevo; el original queda igual. Una lista, en cambio, se modifica en el mismo lugar con append.","Esto explica por qué `ciudad.strip()` necesita guardarse en una variable y `lista.append(x)` no."],
+ ej:{code:"ciudad = ' bello '\nciudad.strip()\nprint(ciudad)  # ' bello ' sin cambios\nciudad = ciudad.strip()",ex:["Un texto sucio.","Crea un texto limpio… pero no se guardó en ningún lado.","El original sigue igual.","Así sí: se guarda el resultado."]},
+ r:["referencia","tuple","list","metodostexto"]},
+{id:"referencia", c:"conc", t:"b = a", n:"Dos nombres, la misma lista", en:["reference","referencia","réferens"], a:"referencia copia alias lista copy",
+ s:"Al asignar una lista a otra variable no se copia: las dos variables apuntan a la misma lista.",
+ l:"`respaldo = tiendas` se lee: «respaldo es otro nombre para la misma lista», no «una copia».",
+ x:"copia = lista.copy()",
+ e:["Es la sorpresa clásica: cambias una variable y la otra también cambia, porque son dos etiquetas pegadas a la misma caja. Para una copia independiente se usa `.copy()`."],
+ ej:{code:"tiendas = ['Sabaneta', 'Bello']\nrespaldo = tiendas\ntiendas.append('Itagüí')\nprint(respaldo)  # ['Sabaneta', 'Bello', 'Itagüí']",ex:["La lista original.","No es una copia: es otro nombre para la misma lista.","Se modifica tiendas…","…y respaldo «también cambió». Con tiendas.copy() no habría pasado."]},
+ r:["mutable","variable"]},
+{id:"tipado", c:"conc", t:"Tipado dinámico", n:"Python adivina el tipo", en:["dynamic typing","tipado dinámico","dainámic táiping"], a:"tipo dinamico declarar",
+ s:"No tienes que declarar de qué tipo es una variable: Python lo deduce del valor que le das.",
+ l:"Se lee: «la variable toma el tipo de lo que guarda».",
+ e:["En SQL declaraste cada columna con su tipo (INTEGER, VARCHAR). En Python, `x = 5` ya es entero y `x = 'cinco'` ya es texto.","Es cómodo, pero obliga a estar atento: una variable puede cambiar de tipo sin avisar. Por eso existen las anotaciones de tipo opcionales: `def cajas(unidades: int) -> int:`."],
+ r:["type","variable","conversion"]},
+{id:"snake", c:"conc", t:"snake_case", n:"Cómo se nombran las cosas", en:["snake case (escritura de serpiente) · PEP 8","minúsculas unidas con guion bajo · guía de estilo de Python","snéik kéis · pep éit"], a:"nombres convencion estilo pep8 snake case",
+ s:"La convención de Python: nombres en minúscula con guion bajo entre palabras.",
+ l:"`stock_minimo` se lee: «stock mínimo», con el guion bajo como espacio.",
+ e:["Variables y funciones van en snake_case (`calcular_faltante`); las clases en PascalCase (`Envio`); las constantes en mayúsculas (`MINIMO_POR_TIENDA = 20`).","PEP 8 es la guía oficial de estilo. Seguirla hace que cualquier programador lea tu código sin esfuerzo. Es la misma convención que usamos en las tablas de SQL."],
+ r:["variable","class"]},
+{id:"iterable", c:"conc", t:"Iterable", n:"Lo que se puede recorrer", en:["iterable","que se puede recorrer","íterabol"], a:"recorrer iterar for",
+ s:"Cualquier cosa que un for puede recorrer elemento por elemento: listas, textos, diccionarios, archivos, range.",
+ l:"Se lee: «esto se puede recorrer uno por uno».",
+ e:["Un texto se recorre letra por letra; un diccionario, clave por clave; un archivo, línea por línea. Iterar es recorrer."],
+ ej:{code:"for digito in '100000001':\n    print(digito)",ex:["Recorre la guía dígito por dígito: un texto es iterable…","…e imprime cada dígito en su propia línea."]},
+ r:["for","range","withopen"]}
+];
+
+/* ============================================================ UTILIDADES */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const inl = s => esc(s).replace(/`([^`]+)`/g, '<code class="in">$1</code>');
+const byId = Object.fromEntries(T.map(x => [x.id, x]));
+
+const KW = new Set("False None True and as break class continue def del elif else except finally for from global if import in is lambda not or pass raise return try while with yield self".split(" "));
+function hl(code) {
+  const re = /(#[^\n]*)|([fFrRbB]?"(?:[^"\\\n]|\\.)*"|[fFrRbB]?'(?:[^'\\\n]|\\.)*')|(>>>)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\s*\()?/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += `<span class="tk-c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-p">${esc(m[3])}</span>`;
+    else if (m[4]) out += `<span class="tk-n">${esc(m[4])}</span>`;
+    else {
+      const w = m[5];
+      if (KW.has(w)) out += `<span class="tk-k">${esc(w)}</span>`;
+      else if (m[6]) out += `<span class="tk-f">${esc(w)}</span>`;
+      else out += esc(w);
+      if (m[6]) out += esc(m[6]);
+    }
+  }
+  return out + esc(code.slice(last));
+}
+
+/* ============================================================ LISTA */
+const state = {q: "", cat: "todas"};
+function renderCats() {
+  const btn = (id, n, c) => `<button type="button" data-cat="${id}" aria-pressed="${state.cat === id}">${esc(n)}<span class="c">${c}</span></button>`;
+  $("#cats").innerHTML = btn("todas", "Todos", T.length) + CATS.map(c => btn(c.id, c.n, T.filter(t => t.c === c.id).length)).join("");
+}
+function card(t) {
+  return `<button type="button" class="term" data-open="${t.id}"><span class="tt">${esc(t.t)}</span><span class="tn">${esc(t.n)}</span>${t.en ? `<span class="te">de «${esc(t.en[0])}»</span>` : ""}<span class="ts">${inl(t.s)}</span></button>`;
+}
+function renderList() {
+  const q = norm(state.q.trim());
+  const list = T.filter(t => (state.cat === "todas" || t.c === state.cat) &&
+    (!q || norm([t.t, t.n, t.s, t.a || "", (t.en || []).join(" "), (t.e || []).join(" "), t.l].join(" ")).includes(q)));
+  $("#count").textContent = `${list.length} término${list.length === 1 ? "" : "s"}`;
+  if (!list.length) { $("#list").innerHTML = `<p class="empty">Ningún término coincide con «${esc(state.q)}». Prueba con otra palabra o con el nombre en español, por ejemplo «repetir» en lugar de for.</p>`; return; }
+  if (q) { $("#list").innerHTML = `<div class="grid">${list.map(card).join("")}</div>`; return; }
+  $("#list").innerHTML = `<div style="display:flex;flex-direction:column;gap:28px">` + CATS.filter(c => list.some(t => t.c === c.id)).map(c =>
+    `<section class="group"><h2>${esc(c.n)}</h2><p class="gd">${esc(c.d)}</p><div class="grid">${list.filter(t => t.c === c.id).map(card).join("")}</div></section>`).join("") + `</div>`;
+}
+
+/* ============================================================ FICHA */
+function codeBlock(label, code, lines) {
+  const ls = code.split("\n");
+  const body = lines
+    ? `<ol class="lines">${ls.map((l, k) => `<li class="ll"><div class="ll-code"><span class="ln">${k + 1}</span><code>${hl(l)}</code></div>${lines[k] ? `<p>${inl(lines[k])}</p>` : ""}</li>`).join("")}</ol>`
+    : `<pre>${hl(code)}</pre>`;
+  return `<div class="code"><div class="cb"><span>${esc(label)}</span><button type="button" class="mini" data-copy="${esc(code)}">Copiar</button></div>${body}</div>`;
+}
+function openTerm(id) {
+  const t = byId[id]; if (!t) return;
+  const cat = CATS.find(c => c.id === t.c);
+  const rel = (t.r || []).filter(r => byId[r]);
+  $("#fd-in").innerHTML = `
+  <div class="fd-head"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="eyebrow">${esc(cat.n)}</span><span class="tt">${esc(t.t)}</span><h2 id="fd-title">${esc(t.n)}</h2></div><button type="button" class="fd-close" id="fd-x">Cerrar</button></div>
+  <section><h4>En palabras simples</h4><p class="simple">${inl(t.s)}</p></section>
+  <section><h4>Cómo se lee</h4><p class="read">${inl(t.l)}</p></section>
+  ${t.en ? `<section><h4>Viene del inglés</h4><div class="en"><b>${esc(t.en[0])}</b><span>${esc(t.en[1])}</span><span class="pr">se pronuncia «${esc(t.en[2])}»</span></div></section>` : ""}
+  ${t.x ? `<section><h4>Sintaxis</h4>${codeBlock("Forma general", t.x)}</section>` : ""}
+  ${t.e ? `<section><h4>Explicación</h4><div class="exp">${t.e.map(p => `<p>${inl(p)}</p>`).join("")}</div></section>` : ""}
+  ${t.ej ? `<section><h4>Ejemplo, línea por línea</h4>${codeBlock("Ejemplo", t.ej.code, t.ej.ex)}</section>` : ""}
+  ${t.o ? `<section><h4>Ojo</h4><p class="ojo">${inl(t.o)}</p></section>` : ""}
+  ${rel.length ? `<section><h4>Términos relacionados</h4><div class="chips">${rel.map(r => `<button type="button" class="chip" data-open="${r}">${esc(byId[r].t)}</button>`).join("")}</div></section>` : ""}`;
+  const d = $("#fd");
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+  $("#fd-in").scrollTop = 0;
+  $("#fd-x").focus();
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+function closeTerm() {
+  const d = $("#fd");
+  try { d.close(); } catch (e) { d.removeAttribute("open"); }
+}
+$("#fd").addEventListener("close", () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} });
+$("#fd").addEventListener("click", e => { if (e.target.id === "fd") closeTerm(); });
+
+function selectPre(btn) {
+  const box = btn.closest(".code").querySelector("pre, .lines");
+  const r = document.createRange(); r.selectNodeContents(box);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  btn.textContent = "Seleccionado: Ctrl + C";
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { openTerm(o.dataset.open); return; }
+  if (e.target.closest("#fd-x")) { closeTerm(); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const ok = () => { c.textContent = "Copiado"; setTimeout(() => c.textContent = "Copiar", 1400); };
+    try { navigator.clipboard.writeText(c.dataset.copy).then(ok, () => selectPre(c)); } catch (err) { selectPre(c); }
+    return;
+  }
+  const k = e.target.closest("[data-cat]");
+  if (k) { state.cat = k.dataset.cat; document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b === k)); renderList(); }
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
+
+/* ============================================================ REFERENCIA COMPLETA */
+let REF = null;
+const rs = {q: "", g: ""};
+function renderRef() {
+  const q = norm(rs.q.trim());
+  const list = REF.filter(r => (!rs.g || r[0] === rs.g) && (!q || norm(r[1] + " " + r[2] + " " + r[0]).includes(q)));
+  $("#rcount").textContent = `${list.length} de ${REF.length} elementos`;
+  if (!list.length) { $("#rbody").innerHTML = `<tr><td colspan="4" class="ds">Nada coincide con «${esc(rs.q)}». Prueba con otra palabra o elige «Todos los grupos».</td></tr>`; return; }
+  let last = "", html = "";
+  for (const r of list) {
+    if (!q && !rs.g && r[0] !== last) { html += `<tr class="sep"><td colspan="4">${esc(r[0])}</td></tr>`; last = r[0]; }
+    html += `<tr><td class="nm">${esc(r[1])}</td><td class="ds">${esc(r[2])}</td><td class="gr">${esc(r[0])}</td><td class="fi">${r[3] && byId[r[3]] ? `<button type="button" class="vf" data-open="${esc(r[3])}">Ver ficha</button>` : ""}</td></tr>`;
+  }
+  $("#rbody").innerHTML = html;
+}
+async function loadRef() {
+  if (REF) return;
+  try {
+    const res = await fetch("referencia.json");
+    if (!res.ok) throw new Error(res.status);
+    REF = await res.json();
+    const groups = [...new Set(REF.map(r => r[0]))];
+    $("#rg").innerHTML = `<option value="">Todos los grupos (${REF.length})</option>` + groups.map(g => `<option value="${esc(g)}">${esc(g)} (${REF.filter(r => r[0] === g).length})</option>`).join("");
+    $("#n-ref").textContent = REF.length;
+    renderRef();
+  } catch (e) {
+    $("#rcount").textContent = "No se pudo cargar la referencia completa. Recarga la página para intentarlo de nuevo.";
+  }
+}
+function setVista(v) {
+  document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === v));
+  $("#vista-fichas").style.display = v === "fichas" ? "flex" : "none";
+  const r = $("#vista-ref"); r.hidden = v !== "ref"; r.style.display = v === "ref" ? "flex" : "none";
+  if (v === "ref") loadRef();
+  try { localStorage.setItem("dicpy-vista", v); } catch (e) {}
+}
+document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => setVista(b.dataset.vista)));
+$("#rq").addEventListener("input", e => { rs.q = e.target.value; if (REF) renderRef(); });
+$("#rg").addEventListener("change", e => { rs.g = e.target.value; if (REF) renderRef(); });
+$("#n-fichas").textContent = T.length;
+
+renderCats();
+renderList();
+loadRef();
+try { if (localStorage.getItem("dicpy-vista") === "ref") setVista("ref"); } catch (e) {}
+const h = (location.hash || "").slice(1);
+if (h && byId[h]) openTerm(h);
+}
+</script>
+<div aria-hidden="true" style="height:64px"></div><a id="cg-inicio" href="../../index.html" aria-label="Volver al inicio de Carlosg" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px 8px 14px;border-radius:999px;background:#0f172a;color:#fff;font:600 15px/1 Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(3,7,18,.45);border:1px solid #4f8bff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Inicio</a>
+</body>
+</html>

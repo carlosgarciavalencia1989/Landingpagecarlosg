@@ -1,0 +1,941 @@
+<!doctype html><html lang="es"><head><link rel="icon" href="../../assets/logo.svg" type="image/svg+xml"><meta name="description" content="Diccionario de SQL en español con ejemplos."><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Diccionario SQL · Carlosg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: diccionario de consulta — buscador y filtros arriba, rejilla de términos, ficha completa en una ventana de detalle */
+:root{
+  --bg:#ECEFF5; --surface:#FFFFFF; --surface-2:#F4F6FA; --ink:#141A26; --muted:#5A6478; --line:#D3D9E4; --line-2:#E4E8EF;
+  --accent:#2F4BB8; --accent-ink:#FFFFFF; --accent-soft:#DFE5F8;
+  --signal:#B5660A; --signal-soft:#F7E7D2;
+  --bad:#B3332A; --bad-soft:#F6DCD9;
+  --k:#2F4BB8; --str:#A0441B; --fn:#7A3EA8; --num:#0E7468; --com:#7A8396;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"Public Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F131B; --surface:#161C27; --surface-2:#1C2330; --ink:#E4E8F0; --muted:#9AA4B8; --line:#2C3445; --line-2:#232B39;
+    --accent:#8EA2F2; --accent-ink:#0F131B; --accent-soft:#1E2848;
+    --signal:#F0A653; --signal-soft:#3A2814;
+    --bad:#F0877C; --bad-soft:#3E1D1A;
+    --k:#8EA2F2; --str:#F0A47A; --fn:#C9A2F2; --num:#5FD1C0; --com:#7F8AA0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F131B; --surface:#161C27; --surface-2:#1C2330; --ink:#E4E8F0; --muted:#9AA4B8; --line:#2C3445; --line-2:#232B39;
+  --accent:#8EA2F2; --accent-ink:#0F131B; --accent-soft:#1E2848;
+  --signal:#F0A653; --signal-soft:#3A2814;
+  --bad:#F0877C; --bad-soft:#3E1D1A;
+  --k:#8EA2F2; --str:#F0A47A; --fn:#C9A2F2; --num:#5FD1C0; --com:#7F8AA0;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:0 56px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0;font-weight:700;font-stretch:88%}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;letter-spacing:-.4px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+code.in{font-family:var(--f-mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line-2);border-radius:5px;padding:0 5px;white-space:nowrap}
+
+header.top{display:flex;flex-direction:column;gap:8px;padding-block:26px 0}
+header.top .eyebrow{color:var(--accent)}
+.prompt{font-family:var(--f-mono);font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.prompt b{color:var(--k);font-weight:600}
+.prompt i{color:var(--str);font-style:normal}
+.lead{max-width:72ch;color:var(--muted)}
+
+.tools{display:flex;flex-direction:column;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line)}
+.search{font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 14px;width:100%;max-width:560px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.cats button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.cats button .c{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:5px}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:13.5px;color:var(--muted)}
+
+.group{display:flex;flex-direction:column;gap:10px}
+.group h2{font-size:clamp(22px,2.6vw,28px)}
+.group .gd{font-size:14.5px;color:var(--muted);max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.term{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;cursor:pointer;min-width:0}
+.term:hover{border-color:var(--accent)}
+.term .tt{font-family:var(--f-mono);font-weight:600;font-size:17px;color:var(--k);overflow-wrap:anywhere}
+.term .tn{font-family:var(--f-display);font-weight:700;font-stretch:88%;font-size:16.5px;line-height:1.2}
+.term .ts{font-size:14px;color:var(--muted);line-height:1.45}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+
+dialog.fd{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(820px,calc(100% - 24px));max-height:90vh}
+dialog.fd::backdrop{background:rgba(8,12,20,.55)}
+.fd-in{padding:22px;display:flex;flex-direction:column;gap:20px;max-height:90vh;overflow:auto}
+.fd-head{display:flex;justify-content:space-between;gap:12px;align-items:start;border-bottom:1px solid var(--line-2);padding-bottom:14px}
+.fd-head .tt{font-family:var(--f-mono);font-weight:600;font-size:clamp(22px,4vw,30px);color:var(--k);overflow-wrap:anywhere;line-height:1.2}
+.fd-head h2{font-size:clamp(22px,3vw,28px)}
+.fd-close{border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:6px 12px;cursor:pointer;flex:none}
+.fd section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fd h4{font-family:var(--f-mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:500;font-stretch:100%}
+.simple{font-size:18.5px;line-height:1.5;max-width:62ch}
+.read{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 14px;border-radius:0 9px 9px 0;max-width:72ch}
+.exp p+p{margin-top:8px}
+.exp{max-width:72ch}
+.ojo{border:1px solid var(--signal);background:var(--signal-soft);border-radius:9px;padding:10px 12px;font-size:15px;max-width:72ch}
+.ojo b{color:var(--signal)}
+
+.code{border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);overflow:hidden;min-width:0}
+.code .cb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px 5px 12px;border-bottom:1px solid var(--line-2);font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.code pre{margin:0;padding:10px 12px;font-family:var(--f-mono);font-size:13.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:2px 9px;font-size:12px;cursor:pointer;font-family:var(--f-body)}
+.lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line-2)}
+.ll{display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-top:1px solid var(--line-2);background:var(--surface)}
+.ll:first-child{border-top:0}
+.ll-code{display:flex;gap:10px;align-items:baseline;min-width:0;overflow-x:auto}
+.ll-code .ln{font-family:var(--f-mono);font-size:11px;color:var(--muted);flex:none;width:18px;text-align:right}
+.ll-code code{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);border-radius:5px;padding:2px 6px;white-space:pre}
+.ll p{padding-left:28px;max-width:72ch;font-size:15px}
+.tk-k{color:var(--k);font-weight:600}.tk-s{color:var(--str)}.tk-f{color:var(--fn)}.tk-n{color:var(--num)}.tk-c{color:var(--com);font-style:italic}.tk-p{color:var(--signal);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 11px;font-size:13.5px;cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (prefers-reduced-motion: no-preference){.term,.chip{transition:border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Fábrica de Software · Datos y modelos</span>
+    <h1>Diccionario SQL</h1>
+    <p class="prompt"><b>SELECT</b> significado <b>FROM</b> diccionario <b>WHERE</b> termino = <i>'::'</i>;</p>
+    <p class="lead">Todo lo que hemos visto construyendo la base de rastreo de envíos, explicado en palabras sencillas. Cada término trae qué es, cómo se lee en voz alta, su sintaxis y un ejemplo de nuestro proyecto explicado línea por línea.</p>
+  </header>
+
+  <div class="tools">
+    <label for="q" class="eyebrow">Buscar un término</label>
+    <input id="q" class="search" type="search" placeholder="Ej.: DEFAULT, ::, llave foránea, guía…" autocomplete="off">
+    <div class="cats" id="cats" role="group" aria-label="Filtrar por tema"></div>
+    <p class="count" id="count"></p>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>Construido a partir de las sesiones del agente Datos y modelos (octubre 2026). Los ejemplos salen de <code class="in">01_crear_tablas.sql</code>, <code class="in">02_datos_prueba.sql</code> y <code class="in">03_consultas_clave.sql</code>.</footer>
+</div>
+
+<dialog id="fd" class="fd" aria-labelledby="fd-title"><div class="fd-in" id="fd-in"></div></dialog>
+
+<script>
+/* ============================================================ TEMAS */
+const CATS = [
+ {id:"herr", n:"Herramientas", d:"psql, pgAdmin y los atajos que usamos para trabajar con la base."},
+ {id:"estr", n:"Crear y cambiar tablas", d:"Las instrucciones que construyen o modifican la estructura: tablas, índices y secuencias."},
+ {id:"tipo", n:"Tipos de dato", d:"Qué clase de valor acepta cada columna."},
+ {id:"regl", n:"Reglas de la tabla", d:"Las restricciones que la base hace cumplir sola: llaves, obligatorios, únicos y CHECK."},
+ {id:"dato", n:"Agregar datos", d:"Cómo se meten filas en las tablas."},
+ {id:"cons", n:"Consultar datos", d:"SELECT y todo lo que lo acompaña para leer, filtrar, ordenar, contar y unir tablas."},
+ {id:"oper", n:"Operadores y funciones", d:"Los símbolos y funciones pequeñas que aparecen dentro de las instrucciones."},
+ {id:"tran", n:"Transacciones", d:"Cómo agrupar varios cambios para que se guarden todos o ninguno."},
+ {id:"dise", n:"Conceptos de diseño", d:"Las ideas detrás del modelo: por qué las tablas están armadas así."},
+ {id:"erro", n:"Leer errores", d:"Qué dice PostgreSQL cuando algo falla y cómo encontrar el problema."}
+];
+
+/* ============================================================ TÉRMINOS
+   t: término · n: nombre en español · s: en palabras simples · l: cómo se lee
+   x: sintaxis · e: explicación (párrafos) · ej: {sql, ex[] por línea} · o: ojo · r: relacionados · a: alias de búsqueda */
+const T = [
+/* ---------- HERRAMIENTAS ---------- */
+{id:"psql", c:"herr", t:"psql", n:"La consola de PostgreSQL", a:"sql shell terminal consola",
+ s:"Un programa de solo texto para hablarle a PostgreSQL: tú escribes una instrucción y él responde debajo.",
+ l:"`psql -U postgres` se lee: «abre la consola de PostgreSQL y entra con el usuario postgres».",
+ x:"psql -U usuario -d base_de_datos",
+ e:["En Windows aparece como «SQL Shell (psql)». Al abrirlo te hace varias preguntas: lo que está entre corchetes es la respuesta por defecto, y con Enter la aceptas.","La contraseña no se ve mientras la escribes, ni siquiera con puntos. Es normal: escríbela y da Enter. Cuando ves `postgres=#` ya estás adentro."],
+ ej:{sql:"Server [localhost]:\nDatabase [postgres]:\nPort [5432]:\nUsername [postgres]:",ex:["Enter: acepta localhost, que es tu propio PC.","Enter: entra a la base postgres, la que viene por defecto.","Enter: el puerto por donde escucha PostgreSQL.","Enter: el usuario administrador. Después te pide la contraseña."]},
+ o:"La advertencia del «código de página 850 / 1252» significa que la consola de Windows puede dañar las tildes. Para textos con tilde, como 'En tránsito', es más seguro usar pgAdmin.",
+ r:["pgadmin","conectar","puntoycoma"]},
+{id:"conectar", c:"herr", t:"\\c", n:"Conectarse a una base", a:"connect cambiar de base",
+ s:"Cambia la base de datos en la que estás trabajando dentro de psql.",
+ l:"`\\c rastreo_envios` se lee: «conéctame a la base rastreo_envios».",
+ x:"\\c nombre_de_la_base",
+ e:["Los comandos que empiezan con barra invertida no son SQL: son atajos propios de psql. Por eso no llevan punto y coma.","Después de ejecutarlo, el inicio de la línea cambia de `postgres=#` a `rastreo_envios=#`. Así sabes en qué base estás parado."],
+ ej:{sql:"\\c rastreo_envios",ex:["Te mueve a la base del proyecto. Todo lo que crees de ahí en adelante queda dentro de ella."]},
+ o:"En teclado latinoamericano, la barra invertida \\ se escribe con Alt Gr + Q.",
+ r:["psql","dt","incluir","createdb"]},
+{id:"dt", c:"herr", t:"\\dt", n:"Ver las tablas", a:"listar tablas \\d describir",
+ s:"Lista las tablas de la base en la que estás.",
+ l:"`\\dt` se lee: «muéstrame las tablas de esta base». `\\d envio` se lee: «descríbeme la tabla envio».",
+ x:"\\dt\n\\d nombre_tabla",
+ e:["Es otro atajo de psql, sin punto y coma. `\\dt` muestra el nombre de cada tabla y su dueño; `\\d` seguido de un nombre muestra las columnas de esa tabla, sus tipos, llaves y reglas."],
+ ej:{sql:"\\dt\n\\d envio",ex:["Lista las tablas de la base: deberían salir las 8 del proyecto.","Muestra las columnas de envio con sus tipos, la llave primaria y las reglas CHECK."]},
+ r:["conectar","schema"]},
+{id:"incluir", c:"herr", t:"\\i", n:"Ejecutar un archivo", a:"include script archivo .sql",
+ s:"Le dice a psql que lea un archivo .sql y ejecute todo lo que tiene, de arriba abajo.",
+ l:"`\\i 'C:/ruta/archivo.sql'` se lee: «lee este archivo y ejecuta todo lo que tiene adentro».",
+ x:"\\i 'ruta/al/archivo.sql'",
+ e:["Es como si escribieras cada línea del archivo a mano, pero de una sola vez. Sirve para correr scripts largos, como el de creación de tablas."],
+ ej:{sql:"\\i 'C:/Users/Carlos/Downloads/01_crear_tablas.sql'",ex:["Ejecuta el script completo. Fíjate que la ruta usa / y no \\: dentro de psql es más confiable en Windows."]},
+ r:["psql","pgadmin"]},
+{id:"pgadmin", c:"herr", t:"Query Tool", n:"El editor de consultas de pgAdmin", a:"pgadmin f5 ejecutar seleccionar data output messages refresh",
+ s:"La ventana de pgAdmin donde escribes SQL y lo ejecutas cuando tú decides, con F5.",
+ l:"F5 se lee: «ejecuta». Con un pedazo de código seleccionado se lee: «ejecuta solo esto».",
+ x:"Clic derecho sobre la base → Query Tool\nF5 → ejecutar (todo, o solo lo seleccionado)",
+ e:["A diferencia de psql, aquí Enter solo baja de línea: nada se ejecuta hasta que presionas F5. Por eso puedes escribir con calma y con sangría.","Abajo hay dos pestañas: Data Output muestra los resultados de un SELECT o un RETURNING, y Messages muestra confirmaciones como «CREATE TABLE» y los errores.","El árbol de la izquierda no se actualiza solo: clic derecho → Refresh para ver una tabla nueva."],
+ o:"Si presionas F5 sin seleccionar nada y una instrucción falla, pgAdmin se detiene ahí: las siguientes no se ejecutan. Para probar instrucciones sueltas, selecciónalas una por una (clic al inicio de la línea, Shift + Fin, F5).",
+ r:["queryhistory","transaccion","leererror","colores"]},
+{id:"queryhistory", c:"herr", t:"Query History", n:"Historial de consultas", a:"historia reutilizar copiar",
+ s:"Una pestaña de pgAdmin que guarda todo lo que has ejecutado, para que puedas copiarlo y reutilizarlo.",
+ l:"Se lee: «muéstrame lo que ya ejecuté antes».",
+ x:"Query Tool → pestaña Query History (al lado de Query)",
+ e:["Cada vez que ejecutas algo, pgAdmin lo guarda ahí con su fecha. Cuando tengas que repetir un INSERT o un CREATE, búscalo en el historial en lugar de volver a escribirlo."],
+ r:["pgadmin"]},
+{id:"comentario", c:"herr", t:"--", n:"Comentario", a:"nota comentar",
+ s:"Una nota para los humanos. PostgreSQL ignora todo lo que va después de dos guiones, hasta el final de la línea.",
+ l:"`-- texto` se lee: «esto es una nota, no lo ejecutes».",
+ x:"-- texto que no se ejecuta",
+ e:["Sirve para explicar qué hace una instrucción o por qué se tomó una decisión. Nuestros scripts están llenos de comentarios para que Backend y QA entiendan cada tabla sin preguntar.","También sirve para «apagar» una instrucción sin borrarla: así están las pruebas de rechazo en 02_datos_prueba.sql."],
+ ej:{sql:"-- 6. Novedad sin motivo\nINSERT INTO estado_envio (numero_guia, estado, usuario_id) VALUES ('100000005', 'Con novedad', 2);",ex:["Comentario: PostgreSQL lo salta. Solo explica qué prueba viene.","La instrucción real. Esta sí se ejecuta (y debe fallar, porque falta el motivo)."]},
+ r:["puntoycoma"]},
+{id:"puntoycoma", c:"herr", t:";", n:"Punto y coma", a:"fin instruccion coma",
+ s:"Marca dónde termina una instrucción. En SQL una instrucción no termina con Enter, termina con punto y coma.",
+ l:"`;` se lee: «aquí terminé». La coma, en cambio, se lee: «sigue otro elemento de la lista».",
+ x:"instrucción;",
+ e:["En psql, si das Enter sin punto y coma, la consola se queda esperando y el inicio de la línea cambia a `->` o `(#`. Eso significa «sigo esperando que termines».","Dentro de un CREATE TABLE, la coma separa una columna de la siguiente, y el punto y coma cierra toda la instrucción. Confundirlos es uno de los errores más comunes."],
+ ej:{sql:"CREATE TABLE conductor (\n    nombre       VARCHAR(150) NOT NULL,\n    vehiculo_id  INTEGER REFERENCES vehiculo(id)\n);",ex:["Abre la instrucción y el paréntesis de las columnas.","La coma dice: «terminó esta columna, sigue otra».","Última columna: no lleva coma porque no sigue nada.","Cierra el paréntesis, y el punto y coma termina la instrucción."]},
+ o:"Poner punto y coma donde iba una coma da «error de sintaxis»: PostgreSQL cree que la instrucción terminó, pero el paréntesis quedó abierto.",
+ r:["errsintaxis","comentario"]},
+{id:"colores", c:"herr", t:"Resaltado de sintaxis", n:"Los colores del editor", a:"rojo color error",
+ s:"El editor pinta las palabras con colores para que el código sea más fácil de leer. Los colores no dicen si algo está bien o mal.",
+ l:"Una palabra en rojo se lee: «esta palabra es especial para SQL», no «aquí hay un error».",
+ e:["pgAdmin colorea las palabras clave, como CREATE o NOT NULL, y también algunas que no lo son, como `id`. Eso no importa: el color lo decide el editor como ayuda visual.","Quien decide si hay un error es PostgreSQL, y solo cuando ejecutas. Si algo está mal, aparece en Messages con la palabra ERROR."],
+ o:"Un código con colores «normales» también puede tener errores: el editor no detectó que escribiste el nombre de la tabla donde iba una columna. Solo lo detectó PostgreSQL al ejecutar.",
+ r:["leererror","pgadmin"]},
+
+/* ---------- CREAR Y CAMBIAR TABLAS ---------- */
+{id:"createdb", c:"estr", t:"CREATE DATABASE", n:"Crear una base de datos", a:"crear base",
+ s:"Crea una base de datos nueva y vacía, como una carpeta propia para un proyecto.",
+ l:"`CREATE DATABASE rastreo_envios;` se lee: «crea una base de datos llamada rastreo_envios».",
+ x:"CREATE DATABASE nombre;",
+ e:["Separar cada proyecto en su propia base evita que se mezclen las tablas. Después de crearla hay que conectarse a ella (con `\\c` en psql, o seleccionándola en pgAdmin) antes de crear tablas."],
+ ej:{sql:"CREATE DATABASE rastreo_envios;",ex:["Crea la base del proyecto. PostgreSQL responde «CREATE DATABASE»."]},
+ r:["conectar","createtable"]},
+{id:"createtable", c:"estr", t:"CREATE TABLE", n:"Crear una tabla", a:"crear tabla columnas",
+ s:"Crea una tabla nueva: le pones nombre y defines sus columnas, el tipo de dato de cada una y sus reglas.",
+ l:"`CREATE TABLE cliente (...)` se lee: «crea una tabla llamada cliente con estas columnas».",
+ x:"CREATE TABLE nombre (\n    columna TIPO reglas,\n    columna TIPO reglas\n);",
+ e:["Cada línea dentro del paréntesis es una columna: primero el nombre, después el tipo de dato y al final las reglas (NOT NULL, UNIQUE, CHECK…).","Es como armar la estantería antes de poner cosas en ella: CREATE TABLE construye la estructura; los datos llegan después con INSERT."],
+ ej:{sql:"CREATE TABLE cliente (\n    id        SERIAL PRIMARY KEY,\n    nombre    VARCHAR(150) NOT NULL,\n    telefono  VARCHAR(20)  NOT NULL UNIQUE,\n    email     VARCHAR(150),\n    CONSTRAINT chk_cliente_telefono_formato\n        CHECK (telefono ~ '^3[0-9]{9}$')\n);",ex:["Crea la tabla cliente: el destinatario de los envíos.","Identificador que se numera solo y no se repite.","Nombre: texto obligatorio de hasta 150 caracteres.","Teléfono obligatorio y único: es el canal de las notificaciones y la llave para encontrar al cliente.","Correo opcional: no tiene NOT NULL.","Una regla con nombre para el formato del teléfono…","…10 dígitos de celular colombiano, sin espacios.","Cierra la tabla."]},
+ o:"El orden importa: si una tabla tiene una llave foránea hacia otra, la otra debe existir primero. Por eso creamos vehiculo antes que conductor.",
+ r:["altertable","primarykey","references","notnull","tipovarchar","drop"]},
+{id:"altertable", c:"estr", t:"ALTER TABLE", n:"Modificar una tabla", a:"add column alter column set default add constraint modificar",
+ s:"Cambia una tabla que ya existe sin borrarla: le agrega columnas, le cambia valores por defecto o le pone reglas nuevas.",
+ l:"`ALTER TABLE envio ADD COLUMN pagado BOOLEAN` se lee: «modifica la tabla envio y agrégale una columna pagado de tipo sí o no».",
+ x:"ALTER TABLE tabla\n    ADD COLUMN columna TIPO reglas,\n    ALTER COLUMN columna SET DEFAULT valor,\n    ADD CONSTRAINT nombre CHECK (condición);",
+ e:["Un solo ALTER TABLE puede hacer varios cambios a la misma tabla, separados por comas, como una lista de tareas.","Lo usamos dos veces: para agregar las columnas del pago a envio, y para conectar la secuencia del número de guía."],
+ ej:{sql:"ALTER TABLE envio\n    ALTER COLUMN numero_guia SET DEFAULT nextval('seq_numero_guia')::text,\n    ADD CONSTRAINT chk_numero_guia_formato CHECK (numero_guia ~ '^[0-9]+$');",ex:["Voy a modificar la tabla envio.","Primer cambio: la columna numero_guia toma su valor de la secuencia cuando no se lo dan.","Segundo cambio: una regla con nombre que solo acepta dígitos."]},
+ o:"Cuando agregas un CHECK a una tabla con datos, PostgreSQL revisa las filas que ya existen. Si alguna no cumple, el ALTER falla. Por eso vaciamos las guías GU-0001 antes de agregar la regla de solo dígitos.",
+ r:["createtable","ifnotexists","default","constraint","check"]},
+{id:"ifnotexists", c:"estr", t:"IF NOT EXISTS", n:"Solo si no existe", a:"si no existe",
+ s:"Hace que la instrucción se salte en silencio si lo que vas a crear ya existe, en lugar de dar error.",
+ l:"`ADD COLUMN IF NOT EXISTS valor_contraentrega` se lee: «agrega esta columna, pero solo si todavía no existe».",
+ x:"ADD COLUMN IF NOT EXISTS columna TIPO\nCREATE TABLE IF NOT EXISTS nombre (...)",
+ e:["Es útil cuando no estás seguro de si algo ya se ejecutó. Recuerda que si una instrucción de un paquete falla, se deshace todo el paquete: IF NOT EXISTS evita ese tropiezo."],
+ ej:{sql:"ALTER TABLE envio\n    ADD COLUMN IF NOT EXISTS valor_contraentrega NUMERIC(12,2);",ex:["Voy a modificar envio.","Agrega el valor a cobrar, a menos que ya exista una columna con ese nombre."]},
+ r:["altertable","transaccion"]},
+{id:"drop", c:"estr", t:"DROP TABLE", n:"Borrar una tabla", a:"eliminar tabla",
+ s:"Borra una tabla completa: su estructura y todos sus datos.",
+ l:"`DROP TABLE entrega;` se lee: «elimina la tabla entrega con todo lo que tiene».",
+ x:"DROP TABLE nombre;",
+ e:["Desarma la estantería y bota lo que tenía adentro. Lo usamos una vez para rehacer la tabla entrega cuando cambiamos el diseño del pago."],
+ ej:{sql:"DROP TABLE entrega;",ex:["Borra la tabla entrega. Después se puede volver a crear con otro diseño."]},
+ o:"No pide confirmación y no se puede deshacer. Tampoco deja borrar una tabla a la que otra le apunta con llave foránea. Nunca en una base con datos reales.",
+ r:["truncate","createtable"]},
+{id:"truncate", c:"estr", t:"TRUNCATE", n:"Vaciar tablas", a:"vaciar borrar datos restart identity reiniciar",
+ s:"Vacía tablas completas de un solo golpe. Las tablas siguen existiendo con sus columnas y reglas; solo se van los datos.",
+ l:"`TRUNCATE envio, estado_envio RESTART IDENTITY;` se lee: «vacía estas tablas y reinicia sus contadores a 1».",
+ x:"TRUNCATE tabla1, tabla2, ... RESTART IDENTITY;",
+ e:["Es desocupar las estanterías sin desarmarlas. Las tablas que se apuntan entre sí con llaves foráneas se vacían juntas, en la misma instrucción, para que ninguna quede apuntando a algo que ya no existe.","`RESTART IDENTITY` reinicia los contadores SERIAL. Así, los datos de prueba vuelven a tener los id 1, 2, 3 y los vínculos («el conductor 1 maneja el vehículo 1») quedan bien."],
+ ej:{sql:"TRUNCATE entrega, estado_envio, envio, ubicacion_gps,\n         usuario, conductor, vehiculo, cliente\n    RESTART IDENTITY;",ex:["Vacía las tablas de envíos y GPS…","…y las de usuarios y datos maestros, todas juntas.","Y reinicia los contadores de id a 1."]},
+ o:"No pide confirmación ni se puede deshacer. Úsalo solo con datos de prueba, nunca en la base real de la operación. Ojo también: RESTART IDENTITY reinicia las secuencias que «pertenecen» a esas tablas, incluida la del número de guía, que vuelve a 100000001.",
+ r:["drop","tiposerial","references","ownedby","migracion"]},
+{id:"createindex", c:"estr", t:"CREATE INDEX", n:"Crear un índice", a:"indice compuesto desc rapidez",
+ s:"Crea un índice: una lista ordenada que le permite a PostgreSQL encontrar filas sin revisar la tabla completa.",
+ l:"`CREATE INDEX idx_estado_envio_guia ON estado_envio(numero_guia);` se lee: «crea un índice sobre la tabla estado_envio, ordenado por número de guía».",
+ x:"CREATE INDEX nombre ON tabla(columna);\nCREATE INDEX nombre ON tabla(columna1, columna2 DESC);",
+ e:["`ON` dice sobre qué tabla se construye, y entre paréntesis van las columnas, nunca el nombre de la tabla.","Un índice compuesto usa dos columnas en orden, como una guía telefónica ordenada por apellido y luego por nombre. El nuestro ordena por conductor y, dentro de cada conductor, por fecha de la más reciente a la más antigua (`DESC`)."],
+ ej:{sql:"CREATE INDEX idx_ubicacion_conductor_fecha\n    ON ubicacion_gps(conductor_id, fecha_hora DESC);",ex:["Crea un índice con este nombre (prefijo idx_ por convención).","Sobre ubicacion_gps: primero por conductor, luego por fecha descendente. Es lo que hace que la consulta del mapa tarde 1 ms."]},
+ o:"Error clásico: escribir el nombre de la tabla dentro del paréntesis, como `ON ubicacion_gps(ubicacion_gps, …)`. PostgreSQL buscará una columna con ese nombre y dirá que no existe.",
+ r:["indice","on","primarykey","lateral"]},
+{id:"createsequence", c:"estr", t:"CREATE SEQUENCE", n:"Crear una secuencia", a:"consecutivo dispensador turnos numero de guia",
+ s:"Crea un «dispensador de turnos»: un objeto que entrega números consecutivos que nunca se repiten.",
+ l:"`CREATE SEQUENCE seq_numero_guia START WITH 100000001 INCREMENT BY 1;` se lee: «crea un dispensador que empiece en 100000001 y vaya sumando de a 1».",
+ x:"CREATE SEQUENCE nombre\n    START WITH valor_inicial\n    INCREMENT BY paso;",
+ e:["Una secuencia no es una tabla: no tiene filas ni columnas que tú llenes. Solo recuerda cuál fue el último número que entregó.","Ya usabas secuencias sin saberlo: cada columna SERIAL es por dentro una secuencia que PostgreSQL crea sola, arrancando en 1. Esta la creamos a mano para escoger el número inicial."],
+ ej:{sql:"CREATE SEQUENCE seq_numero_guia\n    START WITH 100000001\n    INCREMENT BY 1;",ex:["Crea la secuencia del número de guía (prefijo seq_ por convención).","El primer número que entregará: así las guías tienen 9 dígitos.","Cada número es el anterior más 1."]},
+ r:["secuencia","nextval","ownedby","lastvalue","huecos"]},
+{id:"ownedby", c:"estr", t:"OWNED BY", n:"La secuencia pertenece a una columna", a:"alter sequence dueño",
+ s:"Le dice a PostgreSQL que una secuencia «pertenece» a una columna, para que se borren juntas.",
+ l:"`ALTER SEQUENCE seq_numero_guia OWNED BY envio.numero_guia;` se lee: «esta secuencia es de la columna numero_guia de la tabla envio».",
+ x:"ALTER SEQUENCE secuencia OWNED BY tabla.columna;",
+ e:["Si algún día se borrara la tabla envio, la secuencia se borraría con ella y no quedaría un dispensador suelto que nadie usa. Las secuencias de los SERIAL ya vienen así de fábrica."],
+ ej:{sql:"ALTER SEQUENCE seq_numero_guia OWNED BY envio.numero_guia;",ex:["Amarra la secuencia a la columna de la guía."]},
+ r:["createsequence","drop"]},
+
+/* ---------- TIPOS DE DATO ---------- */
+{id:"tiposerial", c:"tipo", t:"SERIAL", n:"Entero que se numera solo", a:"autoincremental autonumerico id",
+ s:"Un número entero que PostgreSQL llena solo: 1, 2, 3… cada vez que insertas una fila.",
+ l:"`id SERIAL PRIMARY KEY` se lee: «un identificador que se numera solo y que no se repite».",
+ x:"columna SERIAL",
+ e:["Nunca escribes ese número tú mismo: si no mencionas la columna en el INSERT, PostgreSQL pone el siguiente. Por dentro, SERIAL es un INTEGER más una secuencia creada automáticamente (por ejemplo `cliente_id_seq`).","Llega hasta unos 2.100 millones. Para tablas que crecen muchísimo, como la del GPS, usamos BIGSERIAL."],
+ ej:{sql:"CREATE TABLE vehiculo (\n    id     SERIAL PRIMARY KEY,\n    placa  VARCHAR(10) NOT NULL UNIQUE\n);",ex:["Crea la tabla vehiculo.","El primer vehículo será el 1, el segundo el 2, y así.","La placa es un dato aparte, también único.","Cierra la tabla."]},
+ r:["tipobigserial","tipointeger","createsequence","llavenatural"]},
+{id:"tipobigserial", c:"tipo", t:"BIGSERIAL", n:"Entero grande que se numera solo", a:"autoincremental grande",
+ s:"Igual que SERIAL, pero con un tope gigante: hasta unos 9 trillones.",
+ l:"`id BIGSERIAL PRIMARY KEY` se lee: «un identificador que se numera solo y que prácticamente nunca se acaba».",
+ x:"columna BIGSERIAL",
+ e:["Con 100 vehículos reportando GPS cada 5 segundos entran 1,7 millones de filas al día. Con SERIAL, el contador se agotaría en unos 3 años y la tabla dejaría de aceptar datos. BIGSERIAL ocupa un poco más de espacio por fila (8 bytes en lugar de 4) a cambio de no preocuparse nunca."],
+ ej:{sql:"CREATE TABLE ubicacion_gps (\n    id  BIGSERIAL PRIMARY KEY,\n    ...\n);",ex:["Crea la tabla del GPS.","Identificador con un tope tan grande que nunca se va a alcanzar.","(El resto de columnas.)","Cierra la tabla."]},
+ r:["tiposerial","serietiempo"]},
+{id:"tipointeger", c:"tipo", t:"INTEGER", n:"Número entero", a:"int entero",
+ s:"Un número sin decimales.",
+ l:"`vehiculo_id INTEGER` se lee: «aquí va un número entero».",
+ x:"columna INTEGER",
+ e:["Lo usamos sobre todo en las llaves foráneas: `conductor.vehiculo_id` guarda el id de un vehículo. Como ese id es SERIAL, y SERIAL es un INTEGER por dentro, la foránea es INTEGER. Aquí no queremos que se numere solo: solo debe guardar un número que ya existe en otra tabla."],
+ ej:{sql:"vehiculo_id  INTEGER REFERENCES vehiculo(id)",ex:["Un número entero que debe coincidir con el id de algún vehículo, o quedar vacío."]},
+ r:["tiposerial","references"]},
+{id:"tipovarchar", c:"tipo", t:"VARCHAR(n)", n:"Texto con límite", a:"texto caracteres varying",
+ s:"Texto de largo variable, con un máximo de n caracteres.",
+ l:"`telefono VARCHAR(20)` se lee: «aquí va un texto de máximo 20 caracteres».",
+ x:"columna VARCHAR(máximo)",
+ e:["VARCHAR viene de «varying character»: caracteres variables. Si el texto es más corto que el máximo, solo ocupa lo que necesita.","Usamos texto incluso para cosas que parecen números, como el teléfono o el número de guía. Son identificadores, no cantidades: nunca se suman, y como texto no se pierden ceros iniciales ni el +57."],
+ ej:{sql:"placa        VARCHAR(10) NOT NULL UNIQUE,\nnumero_guia  VARCHAR(20) PRIMARY KEY",ex:["Una placa colombiana tiene 6 o 7 caracteres: 10 alcanza de sobra.","La guía es texto aunque tenga solo dígitos: es un identificador."]},
+ r:["tipotext","comillas","conversion"]},
+{id:"tipotext", c:"tipo", t:"TEXT", n:"Texto sin límite", a:"texto largo",
+ s:"Texto de cualquier largo, sin máximo.",
+ l:"`direccion_entrega TEXT` se lee: «aquí va un texto del largo que sea».",
+ x:"columna TEXT",
+ e:["Lo usamos cuando el texto no tiene un largo natural: direcciones, motivos de novedad, direcciones (URL) de fotos y firmas, y el hash de las contraseñas."],
+ ej:{sql:"direccion_entrega  TEXT NOT NULL,\nobservacion        TEXT",ex:["Una dirección puede ser corta o muy larga: sin límite. Obligatoria.","El motivo de una novedad: texto libre y opcional."]},
+ r:["tipovarchar"]},
+{id:"tiponumeric", c:"tipo", t:"NUMERIC(p,s)", n:"Decimal exacto", a:"decimal dinero precision",
+ s:"Un número con decimales exactos, sin errores de redondeo. Ideal para dinero, pesos y coordenadas.",
+ l:"`NUMERIC(12,2)` se lee: «un número de hasta 12 dígitos en total, 2 de ellos después de la coma».",
+ x:"columna NUMERIC(dígitos_totales, decimales)",
+ e:["El primer número es el total de dígitos permitidos; el segundo, cuántos van después del punto decimal.","Existe otro tipo decimal, FLOAT, que es aproximado y puede tener pequeños errores de redondeo. En dinero eso es inaceptable, por eso usamos NUMERIC."],
+ ej:{sql:"capacidad_kg         NUMERIC(10,2),\nvalor_contraentrega  NUMERIC(12,2),\nlatitud              NUMERIC(9,6)",ex:["Kilos con 2 decimales: hasta 99.999.999,99 kg.","Pesos con 2 decimales: hasta casi 10.000 millones.","6 decimales de latitud equivalen a unos 11 cm de precisión."]},
+ r:["tipointeger","check"]},
+{id:"tipoboolean", c:"tipo", t:"BOOLEAN", n:"Sí o no", a:"verdadero falso true false booleano",
+ s:"Solo admite dos valores: `true` (verdadero) o `false` (falso). Perfecto para preguntas de sí o no.",
+ l:"`pagado BOOLEAN NOT NULL DEFAULT false` se lee: «¿está pagado? Sí o no; si no se dice nada, no».",
+ x:"columna BOOLEAN",
+ e:["Lo usamos en `envio.pagado` y en `usuario.activo`. En pgAdmin aparecen como true/false; en psql como t/f."],
+ ej:{sql:"pagado  BOOLEAN NOT NULL DEFAULT false,\nactivo  BOOLEAN NOT NULL DEFAULT true",ex:["Toda guía nace como no pagada, salvo que sea pago anticipado.","Todo usuario nace activo; al retirarse se desactiva."]},
+ r:["default","desactivar"]},
+{id:"tipotimestamp", c:"tipo", t:"TIMESTAMP", n:"Fecha y hora", a:"fecha hora",
+ s:"Guarda una fecha y una hora juntas.",
+ l:"`fecha TIMESTAMP NOT NULL DEFAULT now()` se lee: «fecha y hora obligatorias; si no me las das, pongo las de este momento».",
+ x:"columna TIMESTAMP\n'AAAA-MM-DD HH:MM'   -- así se escribe un valor",
+ e:["Al insertar, la fecha va entre comillas en formato año-mes-día hora:minutos. En los datos de prueba escribimos las fechas a mano para que el historial tuviera horas distintas; si hubiéramos dejado `now()`, todos los cambios de estado tendrían la misma hora."],
+ ej:{sql:"('100000001', 'Recibido', NULL, '2026-10-01 10:00')",ex:["Un cambio de estado con su fecha y hora escritas a mano, reemplazando el DEFAULT."]},
+ r:["now","default"]},
+{id:"null", c:"tipo", t:"NULL", n:"Vacío, sin dato", a:"vacio nulo sin valor",
+ s:"Significa «no hay dato». No es cero ni texto vacío: es ausencia de valor.",
+ l:"`NULL` se lee: «aquí no hay nada».",
+ x:"NULL        -- sin comillas",
+ e:["En nuestro modelo, el vacío a veces tiene significado: `valor_contraentrega` en NULL quiere decir «este envío no es contraentrega»; `conductor_id` en NULL, «todavía nadie lo lleva».","pgAdmin muestra los vacíos como [null]."],
+ ej:{sql:"('Distribuidora La Montaña', '3128889900', NULL)",ex:["Un cliente sin correo: el email queda vacío."]},
+ o:"`NULL` sin comillas es vacío; `'NULL'` con comillas es el texto de cuatro letras N-U-L-L. Y vacío (`''`) tampoco es lo mismo que NULL: por eso el CHECK del motivo de novedad revisa las dos cosas.",
+ r:["isnull","notnull","btrim"]},
+
+/* ---------- REGLAS DE LA TABLA ---------- */
+{id:"primarykey", c:"regl", t:"PRIMARY KEY", n:"Llave primaria", a:"pk llave primaria identificador unico",
+ s:"La columna que identifica cada fila de forma única. No puede repetirse ni quedar vacía.",
+ l:"`numero_guia VARCHAR(20) PRIMARY KEY` se lee: «la guía identifica cada envío: no se repite y siempre está».",
+ x:"columna TIPO PRIMARY KEY",
+ e:["Toda tabla necesita una. Es como la cédula de cada fila.","PostgreSQL crea automáticamente un índice para cada llave primaria, por eso buscar por ella es rapidísimo."],
+ ej:{sql:"numero_guia  VARCHAR(20) PRIMARY KEY",ex:["La guía es la llave primaria de envio: dos envíos nunca pueden tener la misma guía."]},
+ r:["llavenatural","references","unique","errduplicado","uno-a-uno"]},
+{id:"references", c:"regl", t:"REFERENCES", n:"Llave foránea", a:"foreign key fk llave foranea relacion",
+ s:"Conecta una tabla con otra: el valor de la columna tiene que existir en la otra tabla, o quedar vacío.",
+ l:"`vehiculo_id INTEGER REFERENCES vehiculo(id)` se lee: «aquí va el id de un vehículo que exista de verdad».",
+ x:"columna TIPO REFERENCES otra_tabla(columna)",
+ e:["Es el camino que une las tablas. Sin ella podrías escribir el vehículo 7 aunque no exista; con ella, PostgreSQL rechaza el dato.","El tipo debe ser igual al de la columna a la que apunta: `estado_envio.numero_guia` es VARCHAR(20) porque `envio.numero_guia` lo es.","A diferencia de la primaria, la foránea no trae índice automático: si se va a buscar mucho por ella, hay que crearlo."],
+ ej:{sql:"cliente_id    INTEGER NOT NULL REFERENCES cliente(id),\nconductor_id  INTEGER REFERENCES conductor(id)",ex:["Todo envío debe tener un cliente que exista: es obligatoria.","El conductor también debe existir, pero puede faltar mientras no se asigne."]},
+ o:"La tabla a la que apuntas debe existir antes. Por eso el orden de creación sigue las dependencias.",
+ r:["primarykey","errforanea","join","createindex"]},
+{id:"notnull", c:"regl", t:"NOT NULL", n:"Obligatorio", a:"obligatorio requerido no vacio",
+ s:"La columna no puede quedar vacía: siempre debe tener un valor.",
+ l:"`telefono VARCHAR(20) NOT NULL` se lee: «el teléfono es obligatorio».",
+ x:"columna TIPO NOT NULL",
+ e:["Las columnas sin NOT NULL son opcionales y aceptan vacío. Decidir cuáles son obligatorias es una decisión del negocio: el teléfono del cliente sí (lo necesitan las notificaciones), el correo no."],
+ ej:{sql:"telefono  VARCHAR(20)  NOT NULL,\nemail     VARCHAR(150)",ex:["Obligatorio.","Opcional: no tiene NOT NULL."]},
+ r:["null","default","check"]},
+{id:"unique", c:"regl", t:"UNIQUE", n:"Único", a:"no repetir irrepetible",
+ s:"El valor no puede repetirse en otra fila de la tabla.",
+ l:"`placa VARCHAR(10) NOT NULL UNIQUE` se lee: «la placa es obligatoria y no puede haber dos iguales».",
+ x:"columna TIPO UNIQUE",
+ e:["Una tabla tiene una sola llave primaria, pero puede tener varias columnas UNIQUE. Lo usamos para datos reales que no deben repetirse aunque no sean la llave: la placa, el correo del usuario, el teléfono del cliente y el vínculo usuario–conductor.","También puede aplicarse a una pareja de columnas: `UNIQUE (nombre, departamento)` en ciudad deja repetir el nombre en departamentos distintos, pero no la pareja completa.","Como la llave primaria, UNIQUE crea un índice automático: por eso buscar un cliente por teléfono es rapidísimo."],
+ ej:{sql:"email         VARCHAR(150) NOT NULL UNIQUE,\nconductor_id  INTEGER UNIQUE REFERENCES conductor(id)",ex:["Dos usuarios no pueden tener el mismo correo.","Un conductor solo puede tener un usuario."]},
+ r:["primarykey","errduplicado","llavenatural","onconflict","catalogo"]},
+{id:"check", c:"regl", t:"CHECK", n:"Regla de validación", a:"validar condicion restriccion",
+ s:"Una condición que cada fila debe cumplir. Si no la cumple, PostgreSQL la rechaza.",
+ l:"`CHECK (latitud BETWEEN -90 AND 90)` se lee: «la latitud tiene que estar entre −90 y 90».",
+ x:"columna TIPO CHECK (condición)",
+ e:["Es la base de datos misma vigilando la calidad de los datos: aunque alguien se conecte por otro lado y cometa un error, el dato malo no entra.","Un CHECK solo puede mirar su propia fila, nunca otra tabla. Por eso hay reglas que le tocan al backend, como el orden de los estados."],
+ ej:{sql:"estado_actual VARCHAR(30) NOT NULL DEFAULT 'Creado'\n    CHECK (estado_actual IN ('Creado', 'Recibido', 'En bodega', 'En tránsito',\n        'En ruta de entrega', 'Con novedad', 'Entregado', 'Devuelto'))",ex:["El estado es obligatorio y nace en Creado.","Solo se acepta uno de estos valores…","…escritos exactamente igual, con mayúsculas y tildes."]},
+ o:"El CHECK valida el valor, no el orden. Acepta pasar de Entregado a Creado porque Creado es un valor válido. Esa lógica la controla el backend.",
+ r:["checkcomb","constraint","in","between","errcheck","basebackend"]},
+{id:"checkcomb", c:"regl", t:"CHECK entre columnas", n:"Reglas que relacionan dos columnas", a:"condicional truco del igual pago completo evidencia",
+ s:"Un CHECK que mira varias columnas de la misma fila a la vez. Va al final de la tabla, como regla de toda la fila.",
+ l:"`CHECK (pagado = (medio_pago IS NOT NULL))` se lee: «estar pagado y tener medio de pago van siempre juntos».",
+ x:"CONSTRAINT nombre CHECK (condición con varias columnas)",
+ e:["Dos trucos que usamos mucho. Con `OR`: «o no es novedad, o trae motivo». Con `=` entre dos verdadero/falso: los dos lados deben dar lo mismo, así que van juntos o no va ninguno.","Gracias a esto la base impide un cobro a medias, una novedad sin explicación o una entrega sin ninguna evidencia."],
+ ej:{sql:"CONSTRAINT chk_motivo_novedad CHECK (\n    estado <> 'Con novedad'\n    OR (observacion IS NOT NULL AND btrim(observacion) <> '')\n)",ex:["Regla con nombre sobre estado_envio.","La fila pasa si el estado no es «Con novedad»…","…o si trae un motivo con contenido real, no vacío ni de puros espacios.","Cierra la regla."]},
+ r:["check","constraint","or","diferente","isnull"]},
+{id:"constraint", c:"regl", t:"CONSTRAINT", n:"Restricción con nombre", a:"restriccion regla nombre chk_",
+ s:"Sirve para ponerle nombre a una regla. Así, cuando falla, el error dice exactamente cuál fue.",
+ l:"`CONSTRAINT chk_evidencia_entrega CHECK (...)` se lee: «crea una regla llamada chk_evidencia_entrega que exige esto».",
+ x:"CONSTRAINT nombre_de_la_regla CHECK (condición)",
+ e:["Restricción es cualquier regla que la base hace cumplir: NOT NULL, UNIQUE, PRIMARY KEY, REFERENCES y CHECK son restricciones.","Si no le pones nombre, PostgreSQL inventa uno, como `entrega_check1`, que no dice nada. Con nombre, el error es `violates check constraint \"chk_evidencia_entrega\"` y sabes de inmediato qué pasó. El prefijo `chk_` es una convención."],
+ ej:{sql:"CONSTRAINT chk_evidencia_entrega CHECK (\n    foto_url IS NOT NULL OR firma_url IS NOT NULL\n)",ex:["Regla con nombre.","Exige al menos una evidencia: foto o firma.","Cierra la regla."]},
+ r:["check","checkcomb","nombresreglas","errcheck"]},
+{id:"default", c:"regl", t:"DEFAULT", n:"Valor por defecto", a:"por defecto predeterminado automatico",
+ s:"El valor que toma una columna cuando el INSERT no la menciona.",
+ l:"`estado_actual ... DEFAULT 'Creado'` se lee: «si no me dices el estado, pongo Creado».",
+ x:"columna TIPO DEFAULT valor",
+ e:["Puede ser un valor fijo (`'Creado'`, `false`) o una función que se calcula en el momento (`now()`, `nextval(...)`).","Si sí mencionas la columna en el INSERT, tu valor reemplaza al de por defecto. Así escribimos fechas a mano en los datos de prueba."],
+ ej:{sql:"estado_actual   VARCHAR(30) NOT NULL DEFAULT 'Creado',\nfecha_creacion  TIMESTAMP NOT NULL DEFAULT now(),\nnumero_guia     VARCHAR(20) PRIMARY KEY DEFAULT nextval('seq_numero_guia')::text",ex:["Todo envío nace en Creado.","La fecha de creación se llena sola con el momento actual.","La guía la pone la secuencia: el backend nunca la manda."]},
+ r:["now","nextval","insert","altertable"]},
+
+/* ---------- AGREGAR DATOS ---------- */
+{id:"insert", c:"dato", t:"INSERT INTO … VALUES", n:"Agregar filas", a:"insertar agregar datos values",
+ s:"Agrega filas nuevas a una tabla.",
+ l:"`INSERT INTO cliente (nombre, telefono) VALUES ('Laura Restrepo', '3015552233');` se lee: «agrega a cliente una fila con este nombre y este teléfono».",
+ x:"INSERT INTO tabla (columna1, columna2) VALUES\n    (valor1, valor2),\n    (valor1, valor2);",
+ e:["La lista de columnas dice qué vas a llenar y en qué orden; cada paréntesis de VALUES es una fila, con los valores en ese mismo orden. Varias filas van separadas por coma, y el punto y coma solo al final.","Las columnas que no mencionas toman su DEFAULT, o quedan vacías si no tienen uno. Por eso nunca escribimos el `id`."],
+ ej:{sql:"INSERT INTO vehiculo (placa, tipo, capacidad_kg) VALUES\n    ('KLM482', 'Camión', 3500.00),\n    ('ABC12D', 'Moto',   NULL);",ex:["Agrega a vehiculo, llenando placa, tipo y capacidad.","Primera fila: texto entre comillas, número sin comillas.","Segunda fila: la moto sin capacidad conocida. Punto y coma al final."]},
+ o:"El orden de los INSERT importa: primero los vehículos y después los conductores que los usan, porque la llave foránea exige que el vehículo ya exista.",
+ r:["returning","comillas","default","transaccion"]},
+{id:"returning", c:"dato", t:"RETURNING", n:"Devolver lo que se guardó", a:"retornar devolver guia asignada",
+ s:"Hace que un INSERT, además de guardar, te devuelva columnas de lo que acaba de guardar.",
+ l:"`INSERT ... RETURNING numero_guia;` se lee: «guarda el envío y dime qué guía le pusiste».",
+ x:"INSERT INTO tabla (...) VALUES (...)\nRETURNING columna1, columna2;",
+ e:["Si la guía la asigna la base, ¿cómo se entera quien creó el envío? Con RETURNING, en la misma instrucción, sin hacer una consulta aparte. Así el backend recibe la guía para mostrársela al operador o mandarla por WhatsApp.","En pgAdmin, el resultado sale en Data Output, como si fuera un SELECT."],
+ ej:{sql:"INSERT INTO envio (cliente_id, direccion_entrega, ciudad_id, pagado, medio_pago)\nVALUES (1, 'Cl 30 Sur # 43A-20', 4, true, 'Efectivo')\nRETURNING numero_guia;",ex:["Crea un envío sin mencionar la guía.","Los datos del envío.","Devuélveme la guía que la secuencia le asignó."]},
+ o:"RETURNING va antes del punto y coma: es parte de la misma instrucción.",
+ r:["insert","default","nextval"]},
+{id:"onconflict", c:"dato", t:"ON CONFLICT", n:"Buscar o crear en un solo paso", a:"upsert excluded conflicto duplicado reutilizar cliente",
+ s:"Le dice a un INSERT qué hacer si el dato choca con uno que ya existe (por un UNIQUE), en lugar de dar error.",
+ l:"`INSERT ... ON CONFLICT (telefono) DO ...` se lee: «crea el cliente, pero si ese teléfono ya existe, haz esto otro».",
+ x:"INSERT INTO tabla (...) VALUES (...)\nON CONFLICT (columna_única) DO NOTHING\nON CONFLICT (columna_única) DO UPDATE SET columna = EXCLUDED.columna",
+ e:["Lo usamos para no duplicar clientes: si el teléfono no existe, se crea; si existe, se reutiliza. Todo en un solo paso atómico: aunque dos operadores registren el mismo teléfono al mismo tiempo, solo queda un cliente (probado con 1.000 intentos simultáneos).","`EXCLUDED` es la fila que intentabas insertar y fue «excluida» por el choque. `DO UPDATE SET telefono = EXCLUDED.telefono` no cambia nada (pone el mismo teléfono), pero permite que RETURNING devuelva el id del cliente existente; con `DO NOTHING` no devolvería nada."],
+ ej:{sql:"INSERT INTO cliente (nombre, telefono)\nVALUES ('Laura Restrepo', '3015552233')\nON CONFLICT (telefono) DO UPDATE SET telefono = EXCLUDED.telefono\nRETURNING id, nombre;",ex:["Intenta crear un cliente…","…con este nombre y teléfono.","Si el teléfono ya existe, no crea otro ni cambia su nombre.","Devuélveme el id del cliente: el nuevo o el que ya existía (Laura, id 2)."]},
+ o:"Solo funciona sobre una columna con UNIQUE o PRIMARY KEY: el «conflicto» es justamente chocar con esa regla.",
+ r:["unique","returning","insert","atomico"]},
+{id:"comillas", c:"dato", t:"' '", n:"Comillas simples", a:"comilla texto string",
+ s:"En SQL, todo texto va entre comillas simples. Los números van sin comillas.",
+ l:"`'Laura Restrepo'` se lee: «esto es un texto».",
+ x:"'texto'      123.45      NULL",
+ e:["Las fechas también van entre comillas: `'2026-10-01 08:00'`. Y la guía, aunque tenga solo dígitos, va entre comillas porque su columna es texto.","Las comillas dobles (\") en PostgreSQL significan otra cosa (nombres de tablas o columnas), así que para valores usa siempre las simples."],
+ ej:{sql:"('100000004', 'Con novedad', 'Cliente no tenía el dinero para pagar', '2026-10-02 12:30')",ex:["Cuatro valores de texto: la guía, el estado, el motivo y la fecha."]},
+ r:["null","tipovarchar","insert"]},
+
+/* ---------- CONSULTAR DATOS ---------- */
+{id:"select", c:"cons", t:"SELECT … FROM", n:"Consultar", a:"consulta leer mostrar from",
+ s:"Lee datos de una tabla y te los muestra. No cambia nada.",
+ l:"`SELECT nombre, telefono FROM conductor;` se lee: «muéstrame el nombre y el teléfono de la tabla conductor».",
+ x:"SELECT columna1, columna2\nFROM tabla;",
+ e:["SELECT dice qué columnas quieres ver; FROM, de qué tabla salen. Pedir solo las columnas que necesitas es más rápido y más claro que pedirlas todas."],
+ ej:{sql:"SELECT estado, observacion, fecha\nFROM estado_envio;",ex:["Muéstrame estas tres columnas…","…de la tabla del historial."]},
+ r:["asterisco","where","orderby","join"]},
+{id:"asterisco", c:"cons", t:"*", n:"Todas las columnas", a:"asterisco todo",
+ s:"En un SELECT, el asterisco significa «todas las columnas».",
+ l:"`SELECT * FROM envio;` se lee: «muéstrame todo de la tabla envio».",
+ x:"SELECT * FROM tabla;",
+ e:["Es práctico para revisar rápido qué tiene una tabla. En consultas definitivas, como las del backend, es mejor nombrar las columnas: trae solo lo necesario y no se rompe si la tabla cambia."],
+ ej:{sql:"SELECT * FROM conductor;",ex:["Los 3 conductores con todas sus columnas."]},
+ r:["select"]},
+{id:"where", c:"cons", t:"WHERE", n:"Filtrar filas", a:"filtro condicion donde",
+ s:"Se queda solo con las filas que cumplen una condición.",
+ l:"`WHERE numero_guia = '100000004'` se lee: «pero solo las de la guía 100000004».",
+ x:"SELECT columnas\nFROM tabla\nWHERE condición;",
+ e:["Sin WHERE, la consulta devuelve todas las filas de la tabla. Con WHERE, PostgreSQL descarta las que no cumplen. Se pueden combinar condiciones con AND y OR."],
+ ej:{sql:"SELECT *\nFROM estado_envio\nWHERE numero_guia = '100000004';",ex:["Todas las columnas…","…del historial…","…pero solo de esta guía: sus 11 cambios de estado."]},
+ r:["select","and","igual","in"]},
+{id:"orderby", c:"cons", t:"ORDER BY", n:"Ordenar", a:"ordenar asc desc ascendente descendente",
+ s:"Ordena los resultados. `ASC` de menor a mayor (es el normal) y `DESC` de mayor a menor.",
+ l:"`ORDER BY fecha DESC` se lee: «ordénalo por fecha, de la más reciente a la más antigua».",
+ x:"ORDER BY columna ASC\nORDER BY columna DESC",
+ e:["Sin ORDER BY, las filas no tienen un orden garantizado: pueden salir en cualquier orden. Si el orden importa, siempre hay que pedirlo.","Para una línea de tiempo usamos el orden normal (de la más antigua a la más reciente); para buscar lo último, DESC."],
+ ej:{sql:"SELECT estado, fecha\nFROM estado_envio\nWHERE numero_guia = '100000003'\nORDER BY fecha;",ex:["Estado y fecha…","…del historial…","…de esta guía…","…en orden cronológico: de Creado a Entregado."]},
+ r:["limit","select","createindex"]},
+{id:"limit", c:"cons", t:"LIMIT", n:"Limitar la cantidad", a:"limite primeros",
+ s:"Se queda solo con las primeras n filas del resultado.",
+ l:"`LIMIT 1` se lee: «quédate solo con la primera».",
+ x:"... ORDER BY columna DESC\nLIMIT cantidad;",
+ e:["Casi siempre va después de un ORDER BY: primero ordenas y después tomas las primeras. ORDER BY fecha DESC + LIMIT 1 es la forma de pedir «la más reciente»."],
+ ej:{sql:"SELECT latitud, longitud, fecha_hora\nFROM ubicacion_gps\nWHERE conductor_id = 1\nORDER BY fecha_hora DESC\nLIMIT 1;",ex:["La posición y la hora…","…de los puntos GPS…","…de Andrés…","…del más reciente al más antiguo…","…y solo el primero: su última ubicación."]},
+ r:["orderby","lateral"]},
+{id:"as", c:"cons", t:"AS", n:"Ponerle nombre a una columna del resultado", a:"alias renombrar",
+ s:"Le da un nombre claro a una columna del resultado.",
+ l:"`COUNT(*) AS novedades` se lee: «cuenta las filas y llama al resultado novedades».",
+ x:"expresión AS nombre",
+ e:["Sin AS, pgAdmin le pone a la columna un nombre genérico como `count`, que no dice nada. Con AS, el resultado se entiende solo, y el backend lo puede leer por su nombre."],
+ ej:{sql:"SELECT COUNT(*) AS cambios\nFROM estado_envio;",ex:["Cuenta las filas y llama a la columna «cambios».","Del historial completo."]},
+ r:["count","alias"]},
+{id:"count", c:"cons", t:"COUNT(*)", n:"Contar filas", a:"contar cantidad agregacion",
+ s:"Cuenta cuántas filas hay. Es como CONTAR en Excel.",
+ l:"`SELECT COUNT(*) FROM envio;` se lee: «¿cuántos envíos hay?».",
+ x:"SELECT COUNT(*) FROM tabla;",
+ e:["Es una función de agregación: toma muchas filas y las resume en un solo número. Por eso una consulta con COUNT devuelve una sola fila, no la lista."],
+ ej:{sql:"SELECT COUNT(*) AS total\nFROM estado_envio\nWHERE numero_guia = '100000004';",ex:["Cuenta y llama al resultado «total»…","…en el historial…","…solo de esta guía: da 11."]},
+ r:["filter","as","greatest"]},
+{id:"filter", c:"cons", t:"FILTER (WHERE …)", n:"Contar solo algunas filas", a:"contar si condicion",
+ s:"Hace que una función como COUNT cuente solo las filas que cumplen una condición. Es como CONTAR.SI en Excel.",
+ l:"`COUNT(*) FILTER (WHERE estado = 'Con novedad')` se lee: «cuenta solo las filas que son novedad».",
+ x:"COUNT(*) FILTER (WHERE condición)",
+ e:["La ventaja es que puedes hacer varios conteos distintos en la misma consulta, cada uno con su propio filtro. Así calculamos novedades y reintentos de una guía de un solo golpe."],
+ ej:{sql:"SELECT\n    COUNT(*) FILTER (WHERE estado = 'Con novedad') AS novedades\nFROM estado_envio\nWHERE numero_guia = '100000004';",ex:["Consulta…","…que cuenta solo las novedades y llama al resultado «novedades».","Del historial…","…de esta guía: da 3, así que pasa a Devuelto."]},
+ r:["count","where","greatest"]},
+{id:"greatest", c:"cons", t:"GREATEST()", n:"El mayor de varios valores", a:"maximo mayor",
+ s:"Devuelve el más grande de los valores que le pases.",
+ l:"`GREATEST(x - 1, 0)` se lee: «x menos 1, pero nunca menos de cero».",
+ x:"GREATEST(valor1, valor2, ...)",
+ e:["Lo usamos como «piso». Los reintentos son las salidas a ruta menos 1 (la primera salida no es reintento). Pero un envío que nunca ha salido daría 0 − 1 = −1, que no tiene sentido. GREATEST lo deja en 0."],
+ ej:{sql:"GREATEST(COUNT(*) FILTER (WHERE estado = 'En ruta de entrega') - 1, 0) AS reintentos",ex:["Salidas a ruta menos la primera, con piso en 0, y lo llama «reintentos»."]},
+ r:["filter","count"]},
+{id:"groupby", c:"cons", t:"GROUP BY", n:"Agrupar para resumir", a:"agrupar totales por ciudad tabla dinamica",
+ s:"Junta las filas que tienen el mismo valor en una columna, para contar o sumar por cada grupo. Es como una tabla dinámica de Excel.",
+ l:"`GROUP BY ci.nombre` se lee: «un renglón por cada ciudad».",
+ x:"SELECT columna, COUNT(*)\nFROM tabla\nGROUP BY columna;",
+ e:["Sin GROUP BY, COUNT resume toda la tabla en un solo número. Con GROUP BY, da un número por cada grupo: envíos por ciudad, novedades por conductor.","Regla: toda columna del SELECT que no esté dentro de COUNT, SUM, etc., debe ir en el GROUP BY."],
+ ej:{sql:"SELECT ci.nombre AS ciudad, COUNT(e.numero_guia) AS envios\nFROM ciudad ci\nLEFT JOIN envio e ON e.ciudad_id = ci.id\nGROUP BY ci.nombre\nORDER BY envios DESC, ci.nombre;",ex:["El nombre de la ciudad y cuántas guías tiene…","…partiendo del catálogo de ciudades…","…con sus envíos, si los tiene (LEFT JOIN: las ciudades sin envíos salen con 0)…","…un renglón por ciudad…","…de la que más envíos tiene a la que menos."]},
+ o:"Fíjate en `COUNT(e.numero_guia)` en vez de `COUNT(*)`: COUNT de una columna no cuenta los vacíos, así las ciudades sin envíos dan 0 y no 1.",
+ r:["count","leftjoin","catalogo"]},
+{id:"join", c:"cons", t:"JOIN", n:"Unir tablas", a:"unir cruzar inner join relacionar",
+ s:"Une dos tablas en un solo resultado, emparejando sus filas según una condición.",
+ l:"`FROM envio JOIN cliente ON envio.cliente_id = cliente.id` se lee: «junta cada envío con su cliente».",
+ x:"FROM tabla1\nJOIN tabla2 ON tabla1.columna = tabla2.columna",
+ e:["Los datos están repartidos en varias tablas para no repetirlos (eso es normalizar). JOIN los vuelve a juntar al consultar, siguiendo el mismo camino de las llaves foráneas.","Un JOIN normal solo deja las filas que sí encuentran pareja. Si necesitas conservar las que no tienen, usa LEFT JOIN."],
+ ej:{sql:"SELECT e.numero_guia, c.nombre\nFROM envio e\nJOIN cliente c ON c.id = e.cliente_id;",ex:["La guía y el nombre del cliente…","…partiendo de los envíos…","…unidos con el cliente cuyo id coincide con el cliente_id del envío."]},
+ r:["leftjoin","on","alias","references","normalizacion"]},
+{id:"leftjoin", c:"cons", t:"LEFT JOIN", n:"Unir sin perder filas", a:"left outer join",
+ s:"Une dos tablas pero conserva todas las filas de la primera, aunque no encuentren pareja en la segunda.",
+ l:"`FROM conductor c LEFT JOIN vehiculo v ON ...` se lee: «todos los conductores, con su vehículo si lo tienen».",
+ x:"FROM tabla_izquierda\nLEFT JOIN tabla_derecha ON condición",
+ e:["«Left» es izquierda: la tabla que va primero. Las filas sin pareja aparecen con los datos de la otra tabla vacíos. Así, Jhon, que no tiene vehículo, sigue apareciendo, con la placa en blanco."],
+ ej:{sql:"SELECT c.nombre, v.placa\nFROM conductor c\nLEFT JOIN vehiculo v ON v.id = c.vehiculo_id;",ex:["Nombre del conductor y placa…","…de todos los conductores…","…con su vehículo si lo tienen. Jhon sale con la placa vacía."]},
+ r:["join","on","null"]},
+{id:"on", c:"cons", t:"ON", n:"«Sobre» / «con la condición»", a:"sobre condicion",
+ s:"Una palabra con dos usos. En un índice dice sobre qué tabla se construye; en un JOIN dice cómo se emparejan las filas.",
+ l:"En `CREATE INDEX ... ON ubicacion_gps(...)` se lee «sobre la tabla ubicacion_gps». En `JOIN cliente ON ...` se lee «emparejando cuando…».",
+ x:"CREATE INDEX nombre ON tabla(columnas)\nJOIN tabla ON condición",
+ e:["Misma palabra, distinto trabajo según la instrucción, igual que en español «banco» puede ser donde te sientas o donde guardas la plata."],
+ ej:{sql:"CREATE INDEX idx_estado_envio_guia ON estado_envio(numero_guia);\nJOIN vehiculo v ON v.id = c.vehiculo_id",ex:["Índice construido sobre la tabla estado_envio.","Une con vehiculo cuando el id coincide con el vehiculo_id del conductor."]},
+ r:["createindex","join"]},
+{id:"alias", c:"cons", t:"Alias de tabla", n:"Apodo corto para una tabla", a:"apodo c. v. prefijo",
+ s:"Un apodo corto que le pones a una tabla dentro de una consulta, para no escribir el nombre completo.",
+ l:"`FROM conductor c` se lee: «la tabla conductor, que de aquí en adelante llamaré c».",
+ x:"FROM tabla apodo\n-- y luego: apodo.columna",
+ e:["Cuando una consulta usa varias tablas, el prefijo dice de cuál tabla viene cada columna: `c.nombre` es el nombre del conductor, `v.placa` es la placa del vehículo. Sin prefijo, si dos tablas tienen una columna con el mismo nombre (como `id`), PostgreSQL no sabría cuál usar."],
+ ej:{sql:"SELECT c.nombre, v.placa\nFROM conductor c\nLEFT JOIN vehiculo v ON v.id = c.vehiculo_id;",ex:["c.nombre viene de conductor; v.placa, de vehiculo.","conductor se llama c.","vehiculo se llama v."]},
+ r:["join","as"]},
+{id:"subconsulta", c:"cons", t:"Subconsulta", n:"Una consulta dentro de otra", a:"subquery anidada parentesis",
+ s:"Una consulta entre paréntesis metida dentro de otra consulta.",
+ l:"`(SELECT count(*) FROM estado_envio h WHERE h.numero_guia = e.numero_guia)` se lee: «para este envío, cuenta sus cambios de estado».",
+ x:"SELECT columna, (SELECT ... ) AS nombre\nFROM tabla;",
+ e:["La consulta de adentro se calcula para cada fila de la de afuera, usando sus datos. Es como una fórmula en Excel que se copia hacia abajo y en cada fila usa el valor de esa fila."],
+ ej:{sql:"SELECT numero_guia,\n       (SELECT count(*) FROM estado_envio h WHERE h.numero_guia = e.numero_guia) AS cambios\nFROM envio e;",ex:["Muestra cada guía…","…y, para cada una, cuántos cambios de estado tiene en el historial.","Recorriendo la tabla envio."]},
+ r:["lateral","count"]},
+{id:"lateral", c:"cons", t:"LATERAL", n:"Una subconsulta por cada fila", a:"cross join lateral left join lateral ultima ubicacion mapa",
+ s:"Permite que una subconsulta en el FROM se ejecute una vez por cada fila, usando los datos de esa fila.",
+ l:"`CROSS JOIN LATERAL (...ORDER BY fecha_hora DESC LIMIT 1)` se lee: «para cada conductor, busca su punto más reciente».",
+ x:"FROM tabla t\nCROSS JOIN LATERAL (\n    SELECT ... WHERE x = t.columna ... LIMIT 1\n) apodo",
+ e:["Es la forma más rápida de pedir «el último de cada uno». Con el índice compuesto del GPS, PostgreSQL hace una búsqueda directa por conductor. Medido con 2 millones de puntos: unos 1 ms, frente a 4,7 segundos de otra forma.","CROSS JOIN LATERAL deja fuera a quien no tiene resultado (un conductor sin puntos). LEFT JOIN LATERAL (...) ON true lo conserva con datos vacíos."],
+ ej:{sql:"SELECT c.nombre, u.latitud, u.longitud\nFROM conductor c\nCROSS JOIN LATERAL (\n    SELECT g.latitud, g.longitud FROM ubicacion_gps g\n    WHERE g.conductor_id = c.id ORDER BY g.fecha_hora DESC LIMIT 1\n) u;",ex:["Nombre y última posición…","…de cada conductor…","…buscando, para cada uno:","la latitud y longitud de sus puntos GPS…","…solo los suyos, el más reciente.","Y a ese resultado lo llamo u."]},
+ r:["subconsulta","limit","createindex","indice"]},
+{id:"schema", c:"cons", t:"information_schema", n:"El catálogo de la base", a:"catalogo estructura columnas tablas",
+ s:"Unas tablas especiales que PostgreSQL mantiene sobre sí mismo: qué tablas hay, qué columnas tienen, de qué tipo.",
+ l:"`SELECT table_name FROM information_schema.tables` se lee: «base, dime qué tablas tienes».",
+ x:"SELECT ... FROM information_schema.tables\nSELECT ... FROM information_schema.columns",
+ e:["Se consulta con un SELECT normal. Lo usamos para listar las tablas del proyecto y para comprobar que la columna de la guía quedó conectada a la secuencia."],
+ ej:{sql:"SELECT column_default\nFROM information_schema.columns\nWHERE table_name = 'envio' AND column_name = 'numero_guia';",ex:["El valor por defecto…","…según el catálogo de columnas…","…de la columna numero_guia de envio."]},
+ r:["dt","select"]},
+
+/* ---------- OPERADORES Y FUNCIONES ---------- */
+{id:"conversion", c:"oper", t:"::", n:"Convertir de un tipo a otro", a:"cast conversion dos puntos",
+ s:"Los dos puntos dobles convierten un valor de un tipo de dato a otro.",
+ l:"`nextval('seq_numero_guia')::text` se lee: «pide el siguiente número y conviértelo a texto».",
+ x:"valor::tipo",
+ e:["Se llama conversión de tipo (en inglés, cast). nextval devuelve un número, pero la columna de la guía es texto; los :: hacen el cambio: 100000001 (número) pasa a ser '100000001' (texto).","Cuando consultes el DEFAULT verás `::regclass`: es PostgreSQL anotando por su cuenta que lo que va entre comillas es el nombre de una secuencia."],
+ ej:{sql:"DEFAULT nextval('seq_numero_guia')::text",ex:["El valor por defecto es el siguiente número de la secuencia, convertido a texto."]},
+ r:["nextval","tipovarchar","default"]},
+{id:"regex", c:"oper", t:"~ '^[0-9]+$'", n:"Expresión regular", a:"patron regex virgulilla solo digitos formato",
+ s:"Un patrón para validar texto. El símbolo ~ significa «debe cumplir este patrón».",
+ l:"`numero_guia ~ '^[0-9]+$'` se lee: «la guía, de principio a fin, debe tener solo dígitos».",
+ x:"columna ~ 'patrón'",
+ e:["Piezas del patrón: `^` es el inicio del texto; `[0-9]` un dígito del 0 al 9; `+` uno o más de lo anterior; `$` el final del texto.","Así, '100000001' cumple y 'GU-0001' no, porque tiene letras y un guion.","`{9}` significa «exactamente 9 de lo anterior». El patrón del teléfono, `'^3[0-9]{9}$'`, se lee: «empieza por 3 y le siguen exactamente 9 dígitos»: 10 en total, sin espacios."],
+ ej:{sql:"CONSTRAINT chk_numero_guia_formato\n    CHECK (numero_guia ~ '^[0-9]+$')",ex:["Regla con nombre…","…que solo acepta guías hechas únicamente de dígitos."]},
+ r:["check","constraint"]},
+{id:"in", c:"oper", t:"IN (…)", n:"Está en la lista", a:"en lista valores permitidos",
+ s:"Revisa si un valor está dentro de una lista.",
+ l:"`medio_pago IN ('Efectivo', 'Transferencia')` se lee: «el medio de pago es Efectivo o Transferencia».",
+ x:"columna IN (valor1, valor2, ...)",
+ e:["Es una forma corta de escribir varias comparaciones con OR. La usamos en los CHECK de estados, roles y medios de pago."],
+ ej:{sql:"CHECK (rol IN ('Administrador', 'Operador', 'Gerencia', 'Conductor'))",ex:["El rol debe ser uno de estos cuatro, escrito exactamente igual."]},
+ r:["check","or"]},
+{id:"between", c:"oper", t:"BETWEEN", n:"Entre dos valores", a:"entre rango",
+ s:"Revisa si un valor está entre un mínimo y un máximo, incluidos los extremos.",
+ l:"`latitud BETWEEN -90 AND 90` se lee: «la latitud está entre −90 y 90».",
+ x:"columna BETWEEN mínimo AND máximo",
+ e:["Es lo mismo que escribir `latitud >= -90 AND latitud <= 90`, pero más corto. La usamos para que el GPS nunca guarde coordenadas imposibles."],
+ ej:{sql:"longitud  NUMERIC(9,6) NOT NULL\n    CHECK (longitud BETWEEN -180 AND 180)",ex:["Longitud obligatoria con 6 decimales…","…y siempre entre −180 y 180."]},
+ r:["check","and"]},
+{id:"isnull", c:"oper", t:"IS NULL / IS NOT NULL", n:"Está vacío / tiene dato", a:"es nulo vacio",
+ s:"Pregunta si una columna está vacía (IS NULL) o tiene algún valor (IS NOT NULL).",
+ l:"`foto_url IS NOT NULL` se lee: «hay foto».",
+ x:"columna IS NULL\ncolumna IS NOT NULL",
+ e:["Con NULL no se usa el signo =. `columna = NULL` nunca da verdadero, porque «vacío» no se puede comparar como un valor. Siempre se escribe IS NULL o IS NOT NULL."],
+ ej:{sql:"CHECK (foto_url IS NOT NULL OR firma_url IS NOT NULL)",ex:["Debe haber foto, o firma, o las dos."]},
+ r:["null","or","checkcomb"]},
+{id:"igual", c:"oper", t:"=", n:"Igual a", a:"igual comparar",
+ s:"Compara dos valores: da verdadero si son iguales.",
+ l:"`estado = 'Con novedad'` se lee: «el estado es Con novedad».",
+ x:"valor1 = valor2",
+ e:["También compara dos verdadero/falso entre sí. En `pagado = (medio_pago IS NOT NULL)` exige que los dos lados den lo mismo: así, pagado y medio de pago van siempre juntos."],
+ ej:{sql:"CHECK ((rol = 'Conductor') = (conductor_id IS NOT NULL))",ex:["Ser conductor y estar vinculado a un conductor van juntos: los dos o ninguno."]},
+ r:["diferente","checkcomb","where"]},
+{id:"diferente", c:"oper", t:"<>", n:"Diferente de", a:"distinto no igual !=",
+ s:"Compara dos valores: da verdadero si son distintos.",
+ l:"`estado <> 'Con novedad'` se lee: «el estado no es Con novedad».",
+ x:"valor1 <> valor2",
+ e:["PostgreSQL también acepta `!=`, que significa lo mismo; `<>` es la forma estándar de SQL."],
+ ej:{sql:"estado <> 'Con novedad' OR (observacion IS NOT NULL AND btrim(observacion) <> '')",ex:["Si no es novedad, pasa; si es novedad, el motivo sin espacios debe ser distinto de vacío."]},
+ r:["igual","checkcomb","btrim"]},
+{id:"and", c:"oper", t:"AND", n:"«Y»: las dos condiciones", a:"y ambas",
+ s:"Une dos condiciones: el resultado es verdadero solo si se cumplen las dos.",
+ l:"`observacion IS NOT NULL AND btrim(observacion) <> ''` se lee: «hay motivo y no es puro espacio».",
+ x:"condición1 AND condición2",
+ e:["Sirve en WHERE (filtrar con varias condiciones) y en los CHECK."],
+ ej:{sql:"WHERE table_name = 'envio' AND column_name = 'numero_guia'",ex:["La fila debe ser de la tabla envio y además de la columna numero_guia."]},
+ r:["or","where"]},
+{id:"or", c:"oper", t:"OR", n:"«O»: al menos una condición", a:"o alguna",
+ s:"Une dos condiciones: el resultado es verdadero si se cumple al menos una.",
+ l:"`valor_contraentrega IS NOT NULL OR pagado` se lee: «o es contraentrega, o ya está pagado».",
+ x:"condición1 OR condición2",
+ e:["Es la herramienta de los CHECK con excepciones: «o no aplica la regla, o se cumple». Así funciona la regla del motivo de novedad."],
+ ej:{sql:"CONSTRAINT chk_pago_o_contraentrega\n    CHECK (valor_contraentrega IS NOT NULL OR pagado)",ex:["Regla con nombre…","…que impide un envío que nadie va a pagar nunca."]},
+ r:["and","checkcomb","in"]},
+{id:"btrim", c:"oper", t:"btrim()", n:"Quitar espacios de los extremos", a:"trim espacios limpiar",
+ s:"Quita los espacios al principio y al final de un texto.",
+ l:"`btrim('   ')` se lee: «quítale los espacios», y da un texto vacío.",
+ x:"btrim(texto)",
+ e:["Lo usamos para que nadie engañe una regla escribiendo solo espacios: un motivo de novedad '   ' se vuelve '' y el CHECK lo rechaza. También para guardar los correos limpios."],
+ ej:{sql:"CHECK (email = lower(btrim(email)))",ex:["El correo guardado debe ser igual a su versión sin espacios y en minúsculas."]},
+ r:["lower","checkcomb","null"]},
+{id:"lower", c:"oper", t:"lower()", n:"Pasar a minúsculas", a:"minusculas",
+ s:"Convierte un texto a minúsculas.",
+ l:"`lower('Ana@Empresa.co')` se lee: «pásalo a minúsculas», y da 'ana@empresa.co'.",
+ x:"lower(texto)",
+ e:["Para PostgreSQL, 'Ana@Empresa.co' y 'ana@empresa.co' son textos distintos, y el UNIQUE los dejaría pasar como dos usuarios. Exigir minúsculas evita ese duplicado."],
+ ej:{sql:"email  VARCHAR(150) NOT NULL UNIQUE\n    CHECK (email = lower(btrim(email)))",ex:["Correo obligatorio y único…","…y siempre guardado en minúsculas y sin espacios."]},
+ r:["btrim","unique"]},
+{id:"now", c:"oper", t:"now()", n:"Fecha y hora actual", a:"ahora fecha actual",
+ s:"Devuelve la fecha y hora de este momento.",
+ l:"`DEFAULT now()` se lee: «si no me das la fecha, pongo la de ahora».",
+ x:"now()",
+ e:["Lo usamos como valor por defecto en todas las fechas. Ojo: es la hora del servidor al recibir el dato. Si la app del conductor manda puntos GPS acumulados sin señal, debe mandar su propia hora."],
+ ej:{sql:"fecha_hora  TIMESTAMP NOT NULL DEFAULT now()",ex:["La hora del punto GPS; si no viene, la del momento en que llega."]},
+ r:["default","tipotimestamp"]},
+{id:"nextval", c:"oper", t:"nextval()", n:"Pedir el siguiente número", a:"siguiente secuencia oprimir boton",
+ s:"Le pide a una secuencia el siguiente número. Es oprimir el botón del dispensador de turnos.",
+ l:"`nextval('seq_numero_guia')` se lee: «dame el siguiente número de guía».",
+ x:"nextval('nombre_secuencia')",
+ e:["Cada llamada entrega un número nuevo, aunque varias personas lo pidan al mismo tiempo. Un número entregado no se devuelve nunca, aunque el INSERT falle.","Dentro de un DEFAULT no se ejecuta al escribirlo: se ejecuta cada vez que se crea un envío sin guía."],
+ ej:{sql:"numero_guia  VARCHAR(20) PRIMARY KEY\n    DEFAULT nextval('seq_numero_guia')::text",ex:["La guía es la llave…","…y su valor por defecto es el siguiente número de la secuencia, como texto."]},
+ o:"No ejecutes `SELECT nextval(...)` «para probar»: gasta un número de verdad. Para mirar sin gastar, usa last_value.",
+ r:["createsequence","default","conversion","huecos","atomico"]},
+{id:"lastvalue", c:"oper", t:"last_value / is_called", n:"Mirar la secuencia sin gastar números", a:"ultimo valor revisar secuencia",
+ s:"Dos datos de una secuencia: el último número que entregó (o el que va a entregar) y si ya alguien oprimió el botón.",
+ l:"`SELECT last_value, is_called FROM seq_numero_guia;` se lee: «¿en qué número va el dispensador y ya lo usaron?».",
+ x:"SELECT last_value, is_called FROM nombre_secuencia;",
+ e:["Recién creada, muestra `last_value = 100000001` e `is_called = false`: nadie ha pedido número todavía, y el 100000001 es el próximo. Después del primer nextval, is_called pasa a true y last_value es el último entregado."],
+ ej:{sql:"SELECT last_value FROM seq_numero_guia;",ex:["Después de las pruebas de rechazo 1 a 5 marca 100000010 aunque solo existen 5 envíos: ahí se ven los huecos."]},
+ r:["nextval","huecos","createsequence"]},
+
+/* ---------- TRANSACCIONES ---------- */
+{id:"transaccion", c:"tran", t:"Transacción", n:"O todo, o nada", a:"paquete todo o nada",
+ s:"Un paquete de cambios que se guarda completo o no se guarda nada.",
+ l:"Se lee: «estos cambios van juntos; si uno falla, deshaz todos».",
+ x:"BEGIN;\n    -- cambios\nCOMMIT;",
+ e:["Evita que la base quede a medias. Si cargas envíos y luego falla el historial, sin transacción quedarían envíos sin historia; con ella, no queda nada y puedes corregir y volver a intentar.","pgAdmin, cuando ejecutas varias instrucciones juntas, ya las trata como un paquete: por eso un error de índice deshizo también el CREATE TABLE."],
+ ej:{sql:"BEGIN;\nINSERT INTO estado_envio (...) VALUES (...);\nINSERT INTO entrega (...) VALUES (...);\nCOMMIT;",ex:["Abre el paquete.","Agrega el historial…","…y las entregas.","Confirma: guarda todo de forma definitiva."]},
+ r:["begin","commit","rollback","atomico"]},
+{id:"begin", c:"tran", t:"BEGIN", n:"Abrir una transacción", a:"empezar iniciar",
+ s:"Marca el inicio de un paquete de cambios.",
+ l:"`BEGIN;` se lee: «empiezo un paquete; nada es definitivo hasta que diga COMMIT».",
+ x:"BEGIN;",
+ e:["Todo lo que hagas después de BEGIN queda pendiente: solo tú lo ves hasta que lo confirmes con COMMIT o lo deshagas con ROLLBACK."],
+ ej:{sql:"BEGIN;",ex:["Abre el paquete."]},
+ r:["transaccion","commit","rollback"]},
+{id:"commit", c:"tran", t:"COMMIT", n:"Confirmar", a:"guardar confirmar",
+ s:"Confirma el paquete: guarda todos los cambios de forma definitiva.",
+ l:"`COMMIT;` se lee: «listo, guarda todo».",
+ x:"COMMIT;",
+ e:["Después del COMMIT los cambios ya son permanentes y los demás usuarios los ven."],
+ ej:{sql:"COMMIT;",ex:["Cierra y guarda el paquete."]},
+ r:["begin","rollback","transaccion"]},
+{id:"rollback", c:"tran", t:"ROLLBACK", n:"Deshacer", a:"deshacer cancelar revertir",
+ s:"Deshace todo lo que hiciste desde el BEGIN, como si no hubiera pasado.",
+ l:"`ROLLBACK;` se lee: «olvídalo todo, deshaz los cambios».",
+ x:"ROLLBACK;",
+ e:["Sirve para probar algo sin dejar basura. Así demostramos que la base acepta pasar de Entregado a Creado: lo insertamos, lo vimos y lo deshicimos."],
+ ej:{sql:"BEGIN;\nINSERT INTO estado_envio (numero_guia, estado, usuario_id) VALUES ('100000001', 'Creado', 2);\nSELECT estado, fecha FROM estado_envio WHERE numero_guia = '100000001' ORDER BY fecha DESC;\nROLLBACK;",ex:["Abre el paquete.","Inserta una transición absurda: de Entregado a Creado.","Míralo: la base lo aceptó.","Deshazlo: el historial vuelve a sus 6 filas."]},
+ r:["begin","commit","basebackend"]},
+{id:"atomico", c:"tran", t:"Operación atómica", n:"Indivisible", a:"concurrencia simultaneo al mismo tiempo dos personas max+1",
+ s:"Una operación que ocurre en un solo paso indivisible: nadie puede meterse en la mitad.",
+ l:"Se lee: «o pasa completa, o no pasa; no existe un punto intermedio».",
+ e:["Por eso la secuencia nunca repite una guía: entregar el número y avanzar el contador son un solo paso. Si dos operadores crean un envío al mismo instante, PostgreSQL los atiende de a uno.","Lo probamos: 4.000 envíos simultáneos desde 2 conexiones, cero guías repetidas. En cambio, «buscar la guía más alta y sumarle 1» falló en casi la mitad de los intentos, porque entre leer y guardar hay un espacio donde los dos leen el mismo número."],
+ r:["nextval","secuencia","transaccion"]},
+
+/* ---------- CONCEPTOS DE DISEÑO ---------- */
+{id:"catalogo", c:"dise", t:"Tabla de catálogo", n:"Una lista oficial para escoger", a:"datos de referencia lista ciudades normalizar",
+ s:"Una tabla pequeña con la lista oficial de valores posibles, para que se escojan de ahí en lugar de escribirlos.",
+ l:"Se lee: «la ciudad no se teclea, se escoge de la lista».",
+ e:["La tabla ciudad es un catálogo: tiene los 10 municipios del Valle de Aburrá y envio solo guarda el `ciudad_id`. Así es imposible que existan «Medellín» y «medellin» como ciudades distintas.","Es mejor que un CHECK con lista fija cuando los valores pueden crecer: agregar una ciudad es un INSERT, sin tocar la estructura. Sus datos son «de referencia»: la app los necesita para funcionar, por eso se cargan en el script de creación y no en los datos de prueba."],
+ ej:{sql:"CREATE TABLE ciudad (\n    id            SERIAL PRIMARY KEY,\n    nombre        VARCHAR(100) NOT NULL,\n    departamento  VARCHAR(100) NOT NULL,\n    UNIQUE (nombre, departamento)\n);",ex:["Crea el catálogo de ciudades.","Identificador al que apunta envio.ciudad_id.","Nombre del municipio.","Departamento: hay municipios con el mismo nombre en departamentos distintos.","Lo que no se repite es la pareja nombre + departamento.","Cierra la tabla."]},
+ r:["normalizacion","references","unique","check"]},
+{id:"migracion", c:"dise", t:"Migración", n:"Llevar una base existente a la versión nueva", a:"actualizar base version alter",
+ s:"Un script que cambia una base que ya existe para dejarla igual a la versión nueva del modelo, sin crearla desde cero.",
+ l:"Se lee: «toma mi base de la versión 4 y déjala como la versión 5».",
+ e:["01_crear_tablas.sql es la receta para una base nueva. Pero tu base en pgAdmin ya existe: para ella hacemos una migración, con ALTER TABLE y CREATE TABLE, dentro de una transacción para que quede completa o no cambie nada.","Una buena migración se prueba comparando el resultado con una base creada desde cero: deben quedar con las mismas columnas y las mismas reglas."],
+ r:["altertable","truncate","transaccion"]},
+{id:"normalizacion", c:"dise", t:"Normalización", n:"Cada dato en un solo lugar", a:"normalizar repetir redundancia",
+ s:"Organizar las tablas para que cada dato se guarde una sola vez, en lugar de repetirlo.",
+ l:"Se lee: «el nombre del cliente vive en cliente; los envíos solo guardan su id».",
+ e:["Si un cliente hace 50 envíos, no guardamos su nombre y teléfono 50 veces. Si cambia de teléfono, se actualiza una fila en lugar de 50. Para volver a juntar los datos al consultar se usa JOIN."],
+ r:["join","references","fuenteverdad"]},
+{id:"llavenatural", c:"dise", t:"Llave natural vs. autogenerada", n:"¿Dato real o número interno?", a:"natural sustituta surrogate id",
+ s:"Una llave natural es un dato real que ya es único (como la guía). Una autogenerada es un número interno sin significado (como el id).",
+ l:"Se lee: «¿el mundo real ya tiene un identificador estable, o lo invento?».",
+ e:["Usamos la guía como llave natural de envio porque es el mismo dato que el cliente consulta y que va en WhatsApp: nunca cambia.","Para la placa y el correo preferimos un id autogenerado y dejar el dato real como UNIQUE, porque una placa se puede corregir y un correo puede cambiar. Si fueran la llave, cambiarlos obligaría a actualizar todo lo que les apunta."],
+ r:["primarykey","unique","tiposerial"]},
+{id:"historial", c:"dise", t:"Tabla de historial", n:"Una bitácora que solo crece", a:"historial bitacora auditoria insert only",
+ s:"Una tabla donde nunca se modifica ni se borra una fila: cada cambio agrega una fila nueva.",
+ l:"Se lee: «no reescribo lo que pasó; anoto lo nuevo debajo».",
+ e:["estado_envio funciona así. Gracias a eso podemos reconstruir la línea de tiempo de una guía, saber cuánto estuvo en bodega o contar sus novedades sin una columna contador que pueda desactualizarse.","`envio.estado_actual` es solo una copia rápida del último estado, para no recorrer la bitácora cada vez que alguien pregunta «¿cómo va mi paquete?»."],
+ r:["serietiempo","filter","fuenteverdad"]},
+{id:"serietiempo", c:"dise", t:"Serie de tiempo", n:"Datos que llegan sin parar con su hora", a:"gps volumen",
+ s:"Una tabla donde llegan datos con su hora, muchísimos y sin parar, como los reportes GPS.",
+ l:"Se lee: «cada punto es una fila nueva; lo importante es cuándo pasó».",
+ e:["La particularidad es el volumen: 100 vehículos cada 5 segundos son 1,7 millones de filas al día. Por eso ubicacion_gps usa BIGSERIAL y un índice compuesto pensado para la consulta del mapa."],
+ r:["tipobigserial","createindex","lateral"]},
+{id:"uno-a-uno", c:"dise", t:"Relación 1 a 1", n:"Como máximo una fila por cada fila de la otra tabla", a:"uno a uno 1:1",
+ s:"Cada fila de una tabla se relaciona con máximo una fila de la otra.",
+ l:"Se lee: «cada envío tiene, como mucho, una prueba de entrega».",
+ e:["Se logra haciendo que la misma columna sea llave primaria y foránea a la vez, como `entrega.numero_guia`. La foránea exige que la guía exista; la primaria impide que se repita. Un envío devuelto simplemente no tiene fila en entrega (relación 1 a 0)."],
+ ej:{sql:"numero_guia  VARCHAR(20) PRIMARY KEY REFERENCES envio(numero_guia)",ex:["Debe ser una guía existente y no puede tener dos entregas."]},
+ r:["primarykey","references"]},
+{id:"fuenteverdad", c:"dise", t:"Única fuente de verdad", n:"Un dato, un solo lugar oficial", a:"duplicado pago",
+ s:"Cada dato tiene un solo lugar oficial donde vive. Así nunca hay dos versiones que no coinciden.",
+ l:"Se lee: «si quieres saber si la guía está paga, mira envio y nada más».",
+ e:["Por eso todo el pago vive en envio y la tabla entrega no guarda dinero. Si el monto estuviera en las dos tablas y no coincidiera, ¿cuál sería el verdadero?"],
+ r:["normalizacion","historial"]},
+{id:"indice", c:"dise", t:"Índice", n:"El índice alfabético de un libro", a:"rendimiento rapidez busqueda",
+ s:"Una lista ordenada que le permite a PostgreSQL ir directo a las filas que buscas, sin revisar la tabla completa.",
+ l:"Se lee: «en lugar de leer todas las páginas, voy al índice del final del libro».",
+ e:["Las llaves primarias traen índice automático; las foráneas no. Creamos índices para las búsquedas más frecuentes: el historial por guía y la última ubicación por conductor.","Un índice solo ayuda si la consulta está escrita para aprovecharlo: la versión LATERAL de la consulta del mapa lo usa perfecto y tarda 1 ms; otra forma tardaba 4,7 segundos."],
+ r:["createindex","lateral","primarykey"]},
+{id:"secuencia", c:"dise", t:"Secuencia", n:"El dispensador de turnos", a:"consecutivo guia turnos",
+ s:"Un objeto de PostgreSQL que entrega números consecutivos que nunca se repiten, como el dispensador de turnos de un banco.",
+ l:"Se lee: «cada quien oprime el botón y recibe su número».",
+ e:["Nuestra guía sale de `seq_numero_guia`, que arranca en 100000001. La columna la toma sola con un DEFAULT, así que nadie escribe guías a mano.","Una guía escrita a mano, adelantada a la secuencia, causaría un choque más adelante: el día que el contador llegue a ese número, el INSERT fallará por guía duplicada."],
+ r:["createsequence","nextval","huecos","atomico","lastvalue"]},
+{id:"huecos", c:"dise", t:"Huecos en el consecutivo", n:"Números que se gastaron sin usarse", a:"saltos faltantes",
+ s:"Una secuencia nunca repite números, pero puede saltarse algunos.",
+ l:"Se lee: «el turno que se pidió y no se usó, se pierde».",
+ e:["Si un INSERT falla o se hace ROLLBACK, el número que ya se entregó no se devuelve. Es justamente lo que hace a la secuencia rápida y segura: nadie tiene que esperar a ver si la transacción de otro termina bien.","Carlos aceptó los huecos: lo importante es que la guía no se repita."],
+ r:["secuencia","nextval","lastvalue"]},
+{id:"hash", c:"dise", t:"Hash de contraseña", n:"Una huella que no se puede revertir", a:"contraseña bcrypt seguridad",
+ s:"La contraseña nunca se guarda tal cual: se transforma en un texto que no se puede devolver a la original.",
+ l:"`contrasena_hash` se lee: «aquí está la huella de la contraseña, no la contraseña».",
+ e:["El backend pasa la contraseña por una función como bcrypt y guarda el resultado, algo como `$2b$12$KIX…`. Para validar un inicio de sesión, le aplica el mismo proceso a lo que escribió la persona y compara las huellas.","Si alguien robara la base, no obtendría contraseñas. La base solo guarda; calcular el hash le toca al backend."],
+ r:["basebackend","desactivar"]},
+{id:"desactivar", c:"dise", t:"Desactivar en vez de borrar", n:"Conservar el rastro", a:"activo borrado logico",
+ s:"Cuando alguien se retira, su usuario se marca como inactivo en lugar de borrarse.",
+ l:"`activo = false` se lee: «ya no puede entrar, pero queda el registro de lo que hizo».",
+ e:["Si se borrara, los registros que apuntan a ese usuario quedarían huérfanos (de hecho, la llave foránea ni dejaría borrarlo). El backend impide iniciar sesión cuando activo es false."],
+ r:["tipoboolean","hash"]},
+{id:"inyeccion", c:"dise", t:"Inyección SQL", n:"Colar código por un campo de texto", a:"seguridad parametros ataque",
+ s:"Un ataque en el que alguien escribe código SQL en un campo de la app, como el de la guía, para que la base lo ejecute.",
+ l:"Se lee: «nunca pegues lo que escribió el usuario directamente dentro del SQL».",
+ e:["En nuestras consultas la guía va escrita fija como ejemplo. En el backend vendrá de lo que escriba el cliente en el portal, y debe pasarse como parámetro: la base lo trata como un dato, nunca como una instrucción."],
+ r:["basebackend","where"]},
+{id:"basebackend", c:"dise", t:"La base valida / el backend valida", n:"Quién vigila cada regla", a:"responsabilidad backend python reglas",
+ s:"Algunas reglas las hace cumplir la base de datos y otras el backend. Hay que saber cuáles son de quién.",
+ l:"Se lee: «la base cuida que cada dato sea válido; el backend cuida que el proceso tenga sentido».",
+ e:["La base valida lo que se ve en una sola fila: que el estado exista, que haya motivo en una novedad, que el pago esté completo.","El backend valida lo que necesita mirar otras filas o tablas: el orden de los estados, máximo 3 novedades antes de Devuelto, que todo conductor tenga usuario, el hash de las contraseñas y los permisos por rol."],
+ r:["check","rollback","hash","inyeccion"]},
+
+/* ---------- LEER ERRORES ---------- */
+{id:"leererror", c:"erro", t:"Cómo leer un error", n:"Las pistas del mensaje de error", a:"error line detail sql state flecha",
+ s:"Un error de PostgreSQL trae pistas que casi siempre te llevan directo al problema.",
+ l:"Se lee de arriba abajo: «qué pasó», «en qué línea», «dónde exactamente» y «con qué datos».",
+ e:["`ERROR:` dice qué pasó. `LINE 9:` la línea. La flechita `^` apunta justo debajo del carácter culpable. `Detail:` muestra la fila completa que intentaste guardar, incluidos los valores que pusieron los DEFAULT.","Cuando una instrucción falla, no se guarda nada de ella; si iba en un paquete, se deshace el paquete completo. Puedes corregir y volver a ejecutar."],
+ ej:{sql:"ERROR:  error de sintaxis en o cerca de «;»\nLINE 9:  conductor_id INTEGER UNIQUE REFERENCES conductor(id);\n                                                            ^",ex:["Qué pasó: un error de sintaxis cerca de un punto y coma.","En qué línea: la 9.","Dónde: la flecha señala el punto y coma que debía ser una coma."]},
+ r:["errsintaxis","errcheck","nombresreglas"]},
+{id:"errsintaxis", c:"erro", t:"error de sintaxis", n:"La gramática está mal escrita", a:"syntax error sintaxis",
+ s:"PostgreSQL no entiende cómo está escrita la instrucción: falta o sobra un signo, o hay una palabra mal puesta.",
+ l:"`error de sintaxis en o cerca de «;»` se lee: «me confundí al llegar a este punto y coma».",
+ e:["Las causas más comunes: un punto y coma donde iba una coma, una coma de más antes del paréntesis de cierre, comillas sin cerrar o un paréntesis abierto. El «cerca de» y la flecha te dicen dónde mirar."],
+ r:["leererror","puntoycoma","comillas"]},
+{id:"errcheck", c:"erro", t:"violates check constraint", n:"Una regla CHECK detuvo el dato", a:"viola restriccion check",
+ s:"El dato no cumple una regla CHECK y PostgreSQL lo rechazó.",
+ l:"`viola la restricción «check» «chk_motivo_novedad»` se lee: «esta fila no cumple la regla del motivo de novedad».",
+ e:["Es la base haciendo su trabajo. El nombre entre comillas dice qué regla fue; si la nombraste tú, lo sabes de inmediato. Revisa la línea Detail para ver qué valor no cumplió."],
+ ej:{sql:"INSERT INTO estado_envio (numero_guia, estado, usuario_id) VALUES ('100000005', 'Con novedad', 2);",ex:["Una novedad sin motivo: la detiene chk_motivo_novedad."]},
+ r:["check","constraint","nombresreglas"]},
+{id:"errduplicado", c:"erro", t:"duplicate key value", n:"Valor repetido", a:"llave duplicada unique violation repetido",
+ s:"Intentaste guardar un valor que ya existe en una columna que no permite repetidos.",
+ l:"`duplicate key value violates unique constraint \"vehiculo_placa_key\"` se lee: «esa placa ya está registrada».",
+ e:["Lo dispara una PRIMARY KEY o un UNIQUE. En nuestro modelo aparece con placas o correos repetidos, una segunda entrega para la misma guía, o una guía escrita a mano que ya existía."],
+ ej:{sql:"INSERT INTO vehiculo (placa, tipo) VALUES ('KLM482', 'Camión');",ex:["La placa KLM482 ya existe: la detiene vehiculo_placa_key."]},
+ r:["unique","primarykey","nombresreglas"]},
+{id:"errforanea", c:"erro", t:"violates foreign key constraint", n:"Apunta a algo que no existe", a:"llave foranea fkey referencia",
+ s:"El valor de una llave foránea no existe en la tabla a la que apunta.",
+ l:"`viola la llave foránea «envio_cliente_id_fkey»` se lee: «ese cliente no existe».",
+ e:["Pasa cuando insertas en el orden equivocado (el historial antes que el envío) o con un id que no existe, como el cliente 99. También al intentar borrar una fila a la que otras le apuntan."],
+ ej:{sql:"INSERT INTO estado_envio (numero_guia, estado, usuario_id) VALUES ('999999999', 'Recibido', 2);",ex:["No existe un envío con esa guía: la detiene estado_envio_numero_guia_fkey."]},
+ r:["references","insert","nombresreglas"]},
+{id:"errnonulo", c:"erro", t:"violates not-null constraint", n:"Falta un dato obligatorio", a:"null value in column no nulo valor nulo",
+ s:"Intentaste guardar una fila sin un dato que es obligatorio (NOT NULL).",
+ l:"`el valor nulo en la columna «usuario_id» viola la restricción de no nulo` se lee: «no me dijiste quién hizo este cambio».",
+ e:["Pasa cuando el INSERT no menciona una columna obligatoria que no tiene DEFAULT. Desde la versión 5 aparece si se registra un cambio de estado sin usuario_id, o un envío sin ciudad_id.","A diferencia de otras reglas, no tiene un nombre como `_check`: el mensaje dice directamente qué columna faltó."],
+ ej:{sql:"INSERT INTO estado_envio (numero_guia, estado) VALUES ('100000005', 'Recibido');",ex:["Falta usuario_id: la base rechaza la fila."]},
+ r:["notnull","default","leererror"]},
+{id:"errnoexiste", c:"erro", t:"does not exist", n:"No existe", a:"relation column no existe relacion",
+ s:"Mencionaste una tabla o una columna que PostgreSQL no encuentra.",
+ l:"`relation \"vehiculo\" does not exist` se lee: «no conozco ninguna tabla llamada vehiculo».",
+ e:["«Relation» es como PostgreSQL llama a las tablas. Causas comunes: un error de digitación, estar conectado a otra base, crear las tablas en el orden equivocado, o poner un nombre de tabla donde iba una columna."],
+ r:["createtable","conectar","createindex"]},
+{id:"nombresreglas", c:"erro", t:"_pkey, _key, _fkey, _check", n:"Cómo se forman los nombres automáticos", a:"nombre automatico restriccion sufijo",
+ s:"Cuando una regla no tiene nombre, PostgreSQL le pone uno con la forma tabla_columna_tipo.",
+ l:"`vehiculo_placa_key` se lee: «tabla vehiculo, columna placa, regla de tipo UNIQUE».",
+ e:["Los sufijos: `_pkey` llave primaria, `_key` UNIQUE, `_fkey` llave foránea y `_check` regla CHECK. Las reglas que nombramos nosotros empiezan con `chk_`. Con esto, cualquier mensaje de error te dice exactamente dónde mirar."],
+ ej:{sql:"entrega_pkey\nenvio_cliente_id_fkey\nubicacion_gps_latitud_check",ex:["Llave primaria de entrega.","Llave foránea de la columna cliente_id en envio.","Regla CHECK de la latitud en ubicacion_gps."]},
+ r:["constraint","leererror"]}
+];
+
+/* ============================================================ UTILIDADES */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const inl = s => esc(s).replace(/`([^`]+)`/g, '<code class="in">$1</code>');
+const byId = Object.fromEntries(T.map(x => [x.id, x]));
+
+const KW = new Set("select from where and or not in is null as on join left right inner cross lateral order by asc desc limit insert into values create table index sequence database alter add column set default constraint check primary key references unique drop truncate restart identity begin commit rollback returning filter if exists start with increment owned true false between integer serial bigserial varchar text numeric boolean timestamp".split(" "));
+function hl(code) {
+  const re = /(--[^\n]*)|('(?:[^']|'')*')|(\\[a-z]+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\s*\()?/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += `<span class="tk-c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-p">${esc(m[3])}</span>`;
+    else if (m[4]) out += `<span class="tk-n">${esc(m[4])}</span>`;
+    else {
+      const w = m[5];
+      if (KW.has(w.toLowerCase())) out += `<span class="tk-k">${esc(w)}</span>`;
+      else if (m[6]) out += `<span class="tk-f">${esc(w)}</span>`;
+      else out += esc(w);
+      if (m[6]) out += esc(m[6]);
+    }
+  }
+  return out + esc(code.slice(last));
+}
+
+/* ============================================================ LISTA */
+const state = {q: "", cat: "todas"};
+function renderCats() {
+  const btn = (id, n, c) => `<button type="button" data-cat="${id}" aria-pressed="${state.cat === id}">${esc(n)}<span class="c">${c}</span></button>`;
+  $("#cats").innerHTML = btn("todas", "Todos", T.length) + CATS.map(c => btn(c.id, c.n, T.filter(t => t.c === c.id).length)).join("");
+}
+function card(t) {
+  return `<button type="button" class="term" data-open="${t.id}"><span class="tt">${esc(t.t)}</span><span class="tn">${esc(t.n)}</span><span class="ts">${inl(t.s)}</span></button>`;
+}
+function renderList() {
+  const q = norm(state.q.trim());
+  const list = T.filter(t => (state.cat === "todas" || t.c === state.cat) &&
+    (!q || norm([t.t, t.n, t.s, t.a || "", (t.e || []).join(" "), t.l].join(" ")).includes(q)));
+  $("#count").textContent = `${list.length} término${list.length === 1 ? "" : "s"}`;
+  if (!list.length) { $("#list").innerHTML = `<p class="empty">Ningún término coincide con «${esc(state.q)}». Prueba con otra palabra o con el nombre en español, por ejemplo «obligatorio» en lugar de NOT NULL.</p>`; return; }
+  if (q) { $("#list").innerHTML = `<div class="grid">${list.map(card).join("")}</div>`; return; }
+  $("#list").innerHTML = `<div style="display:flex;flex-direction:column;gap:28px">` + CATS.filter(c => list.some(t => t.c === c.id)).map(c =>
+    `<section class="group"><h2>${esc(c.n)}</h2><p class="gd">${esc(c.d)}</p><div class="grid">${list.filter(t => t.c === c.id).map(card).join("")}</div></section>`).join("") + `</div>`;
+}
+
+/* ============================================================ FICHA */
+function codeBlock(label, code, lines) {
+  const ls = code.split("\n");
+  const body = lines
+    ? `<ol class="lines">${ls.map((l, k) => `<li class="ll"><div class="ll-code"><span class="ln">${k + 1}</span><code>${hl(l)}</code></div>${lines[k] ? `<p>${inl(lines[k])}</p>` : ""}</li>`).join("")}</ol>`
+    : `<pre>${hl(code)}</pre>`;
+  return `<div class="code"><div class="cb"><span>${esc(label)}</span><button type="button" class="mini" data-copy="${esc(code)}">Copiar</button></div>${body}</div>`;
+}
+function openTerm(id) {
+  const t = byId[id]; if (!t) return;
+  const cat = CATS.find(c => c.id === t.c);
+  const rel = (t.r || []).filter(r => byId[r]);
+  $("#fd-in").innerHTML = `
+  <div class="fd-head"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="eyebrow">${esc(cat.n)}</span><span class="tt">${esc(t.t)}</span><h2 id="fd-title">${esc(t.n)}</h2></div><button type="button" class="fd-close" id="fd-x">Cerrar</button></div>
+  <section><h4>En palabras simples</h4><p class="simple">${inl(t.s)}</p></section>
+  <section><h4>Cómo se lee</h4><p class="read">${inl(t.l)}</p></section>
+  ${t.x ? `<section><h4>Sintaxis</h4>${codeBlock("Forma general", t.x)}</section>` : ""}
+  ${t.e ? `<section><h4>Explicación</h4><div class="exp">${t.e.map(p => `<p>${inl(p)}</p>`).join("")}</div></section>` : ""}
+  ${t.ej ? `<section><h4>En nuestro proyecto, línea por línea</h4>${codeBlock("Ejemplo", t.ej.sql, t.ej.ex)}</section>` : ""}
+  ${t.o ? `<section><h4>Ojo</h4><p class="ojo">${inl(t.o)}</p></section>` : ""}
+  ${rel.length ? `<section><h4>Términos relacionados</h4><div class="chips">${rel.map(r => `<button type="button" class="chip" data-open="${r}">${esc(byId[r].t)}</button>`).join("")}</div></section>` : ""}`;
+  const d = $("#fd");
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+  $("#fd-in").scrollTop = 0;
+  $("#fd-x").focus();
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+function closeTerm() {
+  const d = $("#fd");
+  try { d.close(); } catch (e) { d.removeAttribute("open"); }
+}
+$("#fd").addEventListener("close", () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} });
+$("#fd").addEventListener("click", e => { if (e.target.id === "fd") closeTerm(); });
+
+function selectPre(btn) {
+  const box = btn.closest(".code").querySelector("pre, .lines");
+  const r = document.createRange(); r.selectNodeContents(box);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  btn.textContent = "Seleccionado: Ctrl + C";
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { openTerm(o.dataset.open); return; }
+  if (e.target.closest("#fd-x")) { closeTerm(); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const ok = () => { c.textContent = "Copiado"; setTimeout(() => c.textContent = "Copiar", 1400); };
+    try { navigator.clipboard.writeText(c.dataset.copy).then(ok, () => selectPre(c)); } catch (err) { selectPre(c); }
+    return;
+  }
+  const k = e.target.closest("[data-cat]");
+  if (k) { state.cat = k.dataset.cat; document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b === k)); renderList(); }
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
+
+renderCats();
+renderList();
+const h = (location.hash || "").slice(1);
+if (h && byId[h]) openTerm(h);
+</script>
+
+<div aria-hidden="true" style="height:64px"></div><a id="cg-inicio" href="../../index.html" aria-label="Volver al inicio de Carlosg" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px 8px 14px;border-radius:999px;background:#0f172a;color:#fff;font:600 15px/1 Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(3,7,18,.45);border:1px solid #4f8bff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Inicio</a>
+</body></html>

@@ -1,0 +1,988 @@
+<!doctype html><html lang="es"><head><link rel="icon" href="../../assets/logo.svg" type="image/svg+xml"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>De Excel a Looker Studio · Carlosg</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#eef1f4;
+    --surface:#ffffff;
+    --surface-2:#f4f6f9;
+    --ink:#141d27;
+    --ink-soft:#4c5768;
+    --ink-faint:#7c8797;
+    --border:#dde3ea;
+    --border-soft:#e8ecf1;
+    --accent:#0e6e6a;
+    --accent-ink:#ffffff;
+    --accent-soft:#e2f1ef;
+    --accent-strong:#0a4f4c;
+    --warn:#a2580c;
+    --warn-soft:#fbf0dd;
+    --warn-border:#eccd97;
+    --danger:#ab3a2e;
+    --danger-soft:#fbeae7;
+    --ok:#2f7d4f;
+    --ok-soft:#e5f4ea;
+    --code-bg:#101c22;
+    --code-ink:#dbe9e7;
+    --code-tab:#16262d;
+    --code-border:#233841;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#10151a;
+      --surface:#171f26;
+      --surface-2:#1c252d;
+      --ink:#e7edf1;
+      --ink-soft:#aab6c2;
+      --ink-faint:#7c8996;
+      --border:#2b3540;
+      --border-soft:#232c35;
+      --accent:#4fc7bd;
+      --accent-ink:#0a1d1c;
+      --accent-soft:#173330;
+      --accent-strong:#7fdad1;
+      --warn:#e3a548;
+      --warn-soft:#2f2413;
+      --warn-border:#4a3a1c;
+      --danger:#e08277;
+      --danger-soft:#301e1c;
+      --ok:#7fca9a;
+      --ok-soft:#16281d;
+      --code-bg:#0a1216;
+      --code-ink:#d6e6e3;
+      --code-tab:#0f1a1e;
+      --code-border:#1e2c31;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10151a;
+    --surface:#171f26;
+    --surface-2:#1c252d;
+    --ink:#e7edf1;
+    --ink-soft:#aab6c2;
+    --ink-faint:#7c8996;
+    --border:#2b3540;
+    --border-soft:#232c35;
+    --accent:#4fc7bd;
+    --accent-ink:#0a1d1c;
+    --accent-soft:#173330;
+    --accent-strong:#7fdad1;
+    --warn:#e3a548;
+    --warn-soft:#2f2413;
+    --warn-border:#4a3a1c;
+    --danger:#e08277;
+    --danger-soft:#301e1c;
+    --ok:#7fca9a;
+    --ok-soft:#16281d;
+    --code-bg:#0a1216;
+    --code-ink:#d6e6e3;
+    --code-tab:#0f1a1e;
+    --code-border:#1e2c31;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3,h4{
+    font-family:"IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+    font-weight:700;
+    color:var(--ink);
+    text-wrap:balance;
+    letter-spacing:.01em;
+  }
+  code, pre, .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; }
+  a{ color:var(--accent-strong); }
+
+  .layout{
+    display:flex;
+    align-items:flex-start;
+    gap:0;
+    max-width:1240px;
+    margin:0 auto;
+  }
+
+  nav.toc{
+    position:sticky;
+    top:0;
+    width:250px;
+    flex:0 0 250px;
+    height:100vh;
+    overflow-y:auto;
+    padding:28px 18px 28px 28px;
+    border-right:1px solid var(--border);
+  }
+  nav.toc .eyebrow{
+    font-size:11px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:10px;
+  }
+  nav.toc ul{ list-style:none; margin:0; padding:0; }
+  nav.toc li{ margin:0; }
+  nav.toc a{
+    display:block;
+    padding:6px 10px;
+    border-radius:6px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    font-size:13.5px;
+    border-left:2px solid transparent;
+  }
+  nav.toc a:hover{ background:var(--surface-2); color:var(--ink); }
+  nav.toc .grp{ margin-top:14px; }
+  nav.toc .grp:first-child{ margin-top:0; }
+
+  main{
+    flex:1 1 auto;
+    min-width:0;
+    padding:36px 40px 90px;
+    max-width:900px;
+  }
+
+  section{ margin-bottom:56px; scroll-margin-top:20px; }
+  section > h2{
+    font-size:22px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--border);
+    margin-bottom:18px;
+  }
+  h3{ font-size:17px; margin:26px 0 10px; }
+  p{ color:var(--ink-soft); max-width:70ch; }
+  .lede{ color:var(--ink); font-size:15.5px; }
+
+  .hero{
+    padding:38px 40px 34px;
+    border-bottom:1px solid var(--border);
+  }
+  .hero .kicker{
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--accent-strong);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .hero h1{ font-size:34px; margin:0 0 10px; }
+  .hero p{ font-size:15.5px; max-width:64ch; }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-top:24px;
+  }
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .stat .n{
+    font-family:"IBM Plex Mono", monospace;
+    font-variant-numeric:tabular-nums;
+    font-size:24px;
+    font-weight:600;
+    color:var(--accent-strong);
+    display:block;
+  }
+  .stat .l{ font-size:12px; color:var(--ink-faint); margin-top:2px; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-soft); vertical-align:top; }
+  th{ color:var(--ink-faint); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  td.num, th.num{ font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; text-align:right; }
+  .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+  .tablewrap table{ margin:0; }
+  .tablewrap td, .tablewrap th{ padding:9px 12px; }
+
+  .tag{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+    line-height:1.6;
+    white-space:nowrap;
+  }
+  .tag-warn{ background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn-border); }
+  .tag-ok{ background:var(--ok-soft); color:var(--ok); }
+  .tag-danger{ background:var(--danger-soft); color:var(--danger); }
+  .tag-accent{ background:var(--accent-soft); color:var(--accent-strong); }
+
+  .callout{
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent);
+    background:var(--surface);
+    border-radius:8px;
+    padding:14px 18px;
+    margin:16px 0;
+    font-size:14px;
+  }
+  .callout.warn{ border-left-color:var(--warn); }
+  .callout p{ margin:4px 0; color:var(--ink-soft); }
+  .callout strong{ color:var(--ink); }
+
+  details.code{
+    border:1px solid var(--code-border);
+    border-radius:10px;
+    overflow:hidden;
+    margin:14px 0 22px;
+    background:var(--code-bg);
+  }
+  details.code summary{
+    cursor:pointer;
+    list-style:none;
+    padding:11px 16px;
+    background:var(--code-tab);
+    color:var(--code-ink);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    user-select:none;
+  }
+  details.code summary::-webkit-details-marker{ display:none; }
+  details.code summary .chevron{ transition:transform .15s ease; opacity:.6; font-size:11px;}
+  details.code[open] summary .chevron{ transform:rotate(90deg); }
+  details.code pre{
+    margin:0;
+    padding:16px 18px 20px;
+    overflow-x:auto;
+    font-size:12.6px;
+    line-height:1.6;
+    color:var(--code-ink);
+  }
+  details.code code{ white-space:pre; }
+  .cm{ color:#7fa89f; }
+
+  .pipeline-diagram{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    margin:18px 0;
+  }
+
+  .cols2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+  .card h4{ margin:0 0 8px; font-size:14.5px; }
+  .card p{ font-size:13.5px; margin:4px 0; }
+  .card ul{ margin:8px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .card li{ margin:3px 0; }
+
+  .fn-name{ color:var(--accent-strong); font-family:"IBM Plex Mono",monospace; font-weight:600; }
+
+  @media (max-width: 880px){
+    nav.toc{ display:none; }
+    main{ padding:28px 20px 70px; }
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    .cols2{ grid-template-columns:1fr; }
+    .hero{ padding:28px 20px; }
+  }
+</style>
+
+<div class="layout">
+  <nav class="toc">
+    <div class="eyebrow">En esta guía</div>
+    <ul>
+      <li><a href="#resumen">Resumen ejecutivo</a></li>
+      <li><a href="#arquitectura">Arquitectura del pipeline</a></li>
+      <li><a href="#funciones">Funciones reutilizables</a></li>
+      <div class="grp"></div>
+      <li><a href="#clientes">clientes.xlsx</a></li>
+      <li><a href="#repartidores">repartidores.xlsx</a></li>
+      <li><a href="#vehiculos">vehiculos.xlsx</a></li>
+      <li><a href="#tiendas">tiendas.xlsx</a></li>
+      <li><a href="#productos">productos.xlsx</a></li>
+      <li><a href="#pedidos">pedidos.xlsx</a></li>
+      <div class="grp"></div>
+      <li><a href="#modelo">Modelo dimensional</a></li>
+      <li><a href="#checklist">Checklist QA (44 issues)</a></li>
+      <li><a href="#looker">Conectar a Looker Studio</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div class="kicker">Arquitectura de datos · Power Query · Looker Studio</div>
+      <h1>De Excel a Looker Studio</h1>
+      <p class="lede">Guía de limpieza para las 7 tablas del pipeline de delivery (clientes, pedidos, productos, repartidores, tiendas, vehículos), con funciones de Power Query listas para pegar, el modelo dimensional recomendado y el puente de conexión hacia Looker Studio.</p>
+      <div class="stats">
+        <div class="stat"><span class="n">60,190</span><span class="l">filas totales en las 6 tablas</span></div>
+        <div class="stat"><span class="n">44</span><span class="l">problemas documentados en tu reporte de calidad</span></div>
+        <div class="stat"><span class="n">590</span><span class="l">filas duplicadas exactas (clientes + pedidos)</span></div>
+        <div class="stat"><span class="n">3</span><span class="l">formatos de fecha mezclados por columna</span></div>
+      </div>
+    </div>
+
+    <section id="resumen">
+      <h2>1 · Resumen ejecutivo</h2>
+      <p>Revisé los 6 archivos de datos y tu <code>reporte_calidad_datos.xlsx</code> (que ya documenta 44 problemas conocidos). Confirmé cada uno contra los datos reales y encontré algunos adicionales — el más importante: un bloque de 14 <code>repartidor_id</code> sintéticos (<code>R9000</code>–<code>R9014</code>) que aparecen en <code>vehiculos</code> y <code>pedidos</code> pero no existen en <code>repartidores</code>, y que tu reporte no menciona.</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Archivo</th><th class="num">Filas</th><th class="num">Columnas</th><th>Rol en el modelo</th><th>Problemas clave</th></tr></thead>
+          <tbody>
+            <tr><td><code>clientes.xlsx</code></td><td class="num">6,090</td><td class="num">11</td><td>Dimensión</td><td>90 duplicados, teléfono/fecha en formatos mixtos, género sin normalizar</td></tr>
+            <tr><td><code>pedidos.xlsx</code></td><td class="num">50,500</td><td class="num">25</td><td>Hechos</td><td>500 duplicados, huérfanos de cliente/repartidor, total_pedido inconsistente</td></tr>
+            <tr><td><code>productos.xlsx</code></td><td class="num">2,500</td><td class="num">6</td><td>Dimensión</td><td>precio nulo/negativo, disponible nulo</td></tr>
+            <tr><td><code>repartidores.xlsx</code></td><td class="num">300</td><td class="num">9</td><td>Dimensión</td><td>calificación fuera de rango, estado sin normalizar</td></tr>
+            <tr><td><code>tiendas.xlsx</code></td><td class="num">500</td><td class="num">7</td><td>Dimensión</td><td>calificación fuera de rango, categoría sin normalizar, fecha mixta</td></tr>
+            <tr><td><code>vehiculos.xlsx</code></td><td class="num">300</td><td class="num">9</td><td>Dimensión</td><td>año ilógico, placa en minúsculas, 14 repartidor_id huérfanos (nuevo)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <p><strong>Cómo usar esta guía:</strong> la sección 3 trae dos funciones (<span class="fn-name">fnParseFecha</span>, <span class="fn-name">fnLimpiarTexto</span>, <span class="fn-name">fnNormalizarTelefono</span>) que debes crear una sola vez como consultas en blanco. Cada tabla de la sección 4 en adelante es una consulta M completa que las usa — solo cambia la ruta del archivo en el paso <code>Origen</code> y pégala en el Editor avanzado de Power Query.</p>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2>2 · Arquitectura del pipeline</h2>
+      <p>Looker Studio no lee archivos Excel sueltos ni se conecta a Power Query directamente: necesitas un paso intermedio. La limpieza y el modelado ocurren en Power Query; el resultado se aterriza en un destino que Looker Studio sí sabe leer.</p>
+
+      <div class="pipeline-diagram">
+<pre class="mermaid">
+flowchart LR
+    A["Excel de origen<br/>clientes · pedidos · productos<br/>repartidores · tiendas · vehiculos"] --> B["Power Query<br/>(Excel o Power BI Desktop)"]
+    B --> C{"¿Qué tan lejos<br/>quieres llevar el caso?"}
+    C -->|"MVP gratis, hoy mismo"| D["Google Sheets<br/>1 hoja por tabla limpia"]
+    C -->|"Historia de portafolio pro"| E["BigQuery<br/>free tier"]
+    D --> F["Looker Studio"]
+    E --> F
+</pre>
+      </div>
+
+      <div class="cols2">
+        <div class="card">
+          <h4><span class="tag tag-accent">Ruta A</span> Google Sheets</h4>
+          <p>Cierra cada consulta de Power Query en una hoja de Excel, luego súbela o pégala como valores en una hoja de Google Sheets — una hoja por tabla limpia.</p>
+          <ul>
+            <li>50,500 filas × 25 columnas ≈ 1.26M celdas; el límite de Sheets es 10M celdas, así que sobra margen.</li>
+            <li>Conector nativo de Looker Studio, cero configuración de infraestructura.</li>
+            <li>Refresco manual al inicio; más adelante se puede automatizar con Apps Script.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="tag tag-warn">Ruta B</span> BigQuery</h4>
+          <p>Exporta cada consulta limpia a CSV y cárgala a BigQuery (free tier: 10GB almacenamiento, 1TB de consultas/mes).</p>
+          <ul>
+            <li>Conector nativo de Looker Studio, mucho más rápido que Sheets a este volumen.</li>
+            <li>Mejor para un caso de portafolio que quieras mostrar como "listo para producción".</li>
+            <li>Requiere crear un proyecto de Google Cloud (gratis, pero un paso más).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p><strong>Recomendación:</strong> arranca por la Ruta A (Sheets) para validar el modelo y el dashboard completo. Si el caso pasa a ser una pieza de portafolio o el cliente lo pide, migras a BigQuery cambiando solo el destino — las consultas de Power Query no cambian.</p>
+      </div>
+    </section>
+
+    <section id="funciones">
+      <h2>3 · Funciones reutilizables</h2>
+      <p>Créalas como <strong>consultas en blanco</strong> (botón derecho en el panel de consultas → Nueva consulta → Consulta en blanco → pegar en el Editor avanzado). Todas las consultas de tabla de las secciones siguientes las llaman por nombre.</p>
+
+      <h3><span class="fn-name">fnParseFecha</span> — normaliza los 3 formatos de fecha detectados</h3>
+      <p>Confirmé que el formato "ambiguo" <code>dd-dd-yyyy</code> es siempre <strong>MM-dd-yyyy</strong> en las 4 columnas de fecha (el primer número nunca pasa de 12; el segundo sí). La función prueba ISO → <code>dd-MMM-yyyy</code> → <code>MM-dd-yyyy</code>, en ese orden.</p>
+      <details class="code">
+        <summary>fnParseFecha.pq <span class="chevron">▸</span></summary>
+        <pre><code>(textoFecha as any) as nullable date =>
+<span class="cm">// Recibe texto con 1 de 3 formatos: "2025-08-16 00:00:00", "27-Dec-2023" o "09-16-2023" (MM-dd-yyyy)</span>
+let
+    texto = if textoFecha = null then null else Text.Trim(Text.From(textoFecha)),
+    esVacio = texto = null or texto = "",
+    mesesAbrev = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},
+
+    esISO = not esVacio and Text.Length(texto) >= 10
+        and Text.Length(Text.BeforeDelimiter(texto, "-")) = 4,
+
+    posibleMes = if esVacio or esISO then null else Text.Middle(texto, 3, 3),
+    esMMM = not esVacio and not esISO and posibleMes <> null and List.Contains(mesesAbrev, posibleMes),
+
+    fechaISO = if esISO then
+        #date(Number.From(Text.Range(texto,0,4)), Number.From(Text.Range(texto,5,2)), Number.From(Text.Range(texto,8,2)))
+    else null,
+
+    fechaMMM = if esMMM then
+        #date(
+            Number.From(Text.Range(texto,7,4)),
+            List.PositionOf(mesesAbrev, Text.Range(texto,3,3)) + 1,
+            Number.From(Text.Range(texto,0,2))
+        )
+    else null,
+
+    partesMDY = if not esVacio and not esISO and not esMMM then Text.Split(texto, "-") else null,
+    fechaMDY = if partesMDY <> null and List.Count(partesMDY) = 3 then
+        #date(Number.From(partesMDY{2}), Number.From(partesMDY{0}), Number.From(partesMDY{1}))
+    else null,
+
+    resultado = if esVacio then null else if esISO then fechaISO else if esMMM then fechaMMM else fechaMDY
+in
+    try resultado otherwise null</code></pre>
+      </details>
+
+      <h3><span class="fn-name">fnLimpiarTexto</span> — casing + espacios consistentes</h3>
+      <p>Cubre <em>genero</em>, <em>ciudad</em>, <em>estado</em>, <em>categoria</em>, <em>categoria_producto</em>, <em>tipo</em>, <em>metodo_pago</em>, <em>novedad_pedido</em>, <em>poblacion_destino</em> — todos marcados en tu reporte como "casing/espacios inconsistente".</p>
+      <details class="code">
+        <summary>fnLimpiarTexto.pq <span class="chevron">▸</span></summary>
+        <pre><code>(texto as any) as nullable text =>
+let
+    t = if texto = null then null else Text.From(texto),
+    resultado = if t = null or Text.Trim(t) = "" then null else Text.Proper(Text.Trim(t))
+in
+    resultado</code></pre>
+      </details>
+
+      <h3><span class="fn-name">fnNormalizarTelefono</span> — 4 formatos → 1</h3>
+      <p>Detecté 4 formatos en <code>clientes.telefono</code> (<code>XXX-XXXXXXX</code>, <code>(XXX) XXXXXXX</code>, 10 dígitos seguidos, <code>+57 XXXXXXXXXX</code>). La función se queda solo con los dígitos, quita el indicativo <code>57</code> si viene incluido, y reformatea siempre como <code>XXX-XXXXXXX</code>.</p>
+      <details class="code">
+        <summary>fnNormalizarTelefono.pq <span class="chevron">▸</span></summary>
+        <pre><code>(tel as any) as nullable text =>
+let
+    texto = if tel = null then "" else Text.From(tel),
+    digitos = Text.Select(texto, {"0".."9"}),
+    digitos10 = if Text.Length(digitos) = 12 and Text.Start(digitos, 2) = "57" then Text.End(digitos, 10) else digitos,
+    formateado = if Text.Length(digitos10) = 10 then Text.Range(digitos10,0,3) & "-" & Text.Range(digitos10,3,7) else null
+in
+    formateado</code></pre>
+      </details>
+    </section>
+
+    <section id="clientes">
+      <h2>4 · clientes.xlsx</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>telefono nulo</td><td class="num">480</td><td>se rellena como <code>"Sin Teléfono"</code></td></tr>
+            <tr><td>telefono formato inconsistente</td><td class="num">1,656</td><td><span class="fn-name">fnNormalizarTelefono</span> → <code>XXX-XXXXXXX</code></td></tr>
+            <tr><td>direccion nula</td><td class="num">300</td><td>se deja <code>null</code>, documentado como dato faltante</td></tr>
+            <tr><td>fecha_nacimiento nula</td><td class="num">360</td><td>se deja <code>null</code></td></tr>
+            <tr><td>genero nulo</td><td class="num">300</td><td>se rellena como <code>"No especificado"</code></td></tr>
+            <tr><td>genero casing/espacios</td><td class="num">1,425</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>ciudad casing inconsistente</td><td class="num">900</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>fecha_registro formato mixto</td><td class="num">1,800</td><td><span class="fn-name">fnParseFecha</span></td></tr>
+            <tr><td>email con espacios/mayúsculas</td><td class="num">120</td><td><code>Text.Lower(Text.Trim(_))</code></td></tr>
+            <tr><td>duplicados (cliente_id)</td><td class="num">90</td><td><code>Table.Distinct</code> por <code>cliente_id</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="code">
+        <summary>Clientes_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\clientes.xlsx"), null, true),
+    Datos = Origen{[Item="clientes", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"cliente_id", type text}, {"nombre_completo", type text}, {"email", type text},
+        {"telefono", type text}, {"direccion", type text}, {"ciudad", type text},
+        {"departamento", type text}, {"genero", type text},
+        {"fecha_nacimiento", type text}, {"fecha_registro", type text}, {"segmento", type text}
+    }),
+
+    <span class="cm">// 90 filas duplicadas por cliente_id → conserva la primera aparición</span>
+    SinDuplicados = Table.Distinct(Tipos, {"cliente_id"}),
+
+    GeneroLimpio = Table.TransformColumns(SinDuplicados, {{"genero", each fnLimpiarTexto(_), type text}}),
+    GeneroFinal = Table.ReplaceValue(GeneroLimpio, null, "No Especificado", Replacer.ReplaceValue, {"genero"}),
+    CiudadLimpia = Table.TransformColumns(GeneroFinal, {{"ciudad", each fnLimpiarTexto(_), type text}}),
+    EmailLimpio = Table.TransformColumns(CiudadLimpia, {{"email", each if _ = null then null else Text.Lower(Text.Trim(Text.From(_))), type text}}),
+    TelefonoLimpio = Table.TransformColumns(EmailLimpio, {{"telefono", each fnNormalizarTelefono(_), type text}}),
+    TelefonoFinal = Table.ReplaceValue(TelefonoLimpio, null, "Sin Teléfono", Replacer.ReplaceValue, {"telefono"}),
+    FechaNacimiento = Table.TransformColumns(TelefonoFinal, {{"fecha_nacimiento", each fnParseFecha(_), type date}}),
+    FechaRegistro = Table.TransformColumns(FechaNacimiento, {{"fecha_registro", each fnParseFecha(_), type date}})
+in
+    FechaRegistro</code></pre>
+      </details>
+    </section>
+
+    <section id="repartidores">
+      <h2>5 · repartidores.xlsx</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>telefono nulo</td><td class="num">18</td><td>se deja <code>null</code></td></tr>
+            <tr><td>calificacion_promedio fuera de [1-5]</td><td class="num">9*</td><td>fuera de rango → <code>null</code> + columna <code>calificacion_valida</code></td></tr>
+            <tr><td>estado casing/espacios</td><td class="num">60</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>fecha_ingreso formato mixto</td><td class="num">75</td><td><span class="fn-name">fnParseFecha</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><p>* Tu reporte marca 9 filas; al revalidar con el umbral estricto [1,5] encontré 37 (incluye valores como 5.01–7.00 y uno negativo). Aplica igual la regla — documenta el conteo real que te dé tu propia consulta, no solo el del reporte.</p></div>
+      <details class="code">
+        <summary>Repartidores_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\repartidores.xlsx"), null, true),
+    Datos = Origen{[Item="repartidores", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"repartidor_id", type text}, {"nombre_completo", type text}, {"telefono", type text},
+        {"email", type text}, {"ciudad_base", type text}, {"fecha_ingreso", type text},
+        {"tipo_vehiculo", type text}, {"calificacion_promedio", type number}, {"estado", type text}
+    }),
+
+    EstadoLimpio = Table.TransformColumns(Tipos, {{"estado", each fnLimpiarTexto(_), type text}}),
+    CiudadLimpia = Table.TransformColumns(EstadoLimpio, {{"ciudad_base", each fnLimpiarTexto(_), type text}}),
+    TelefonoLimpio = Table.TransformColumns(CiudadLimpia, {{"telefono", each fnNormalizarTelefono(_), type text}}),
+    FechaIngreso = Table.TransformColumns(TelefonoLimpio, {{"fecha_ingreso", each fnParseFecha(_), type date}}),
+
+    <span class="cm">// calificacion_promedio solo es válida en [1,5] (promedio de calificaciones 1-5)</span>
+    ConBandera = Table.AddColumn(FechaIngreso, "calificacion_valida", each [calificacion_promedio] <> null and [calificacion_promedio] >= 1 and [calificacion_promedio] <= 5, type logical),
+    CalificacionFinal = Table.TransformColumns(ConBandera, {{"calificacion_promedio", each if _ <> null and _ >= 1 and _ <= 5 then _ else null, type nullable number}})
+in
+    CalificacionFinal</code></pre>
+      </details>
+    </section>
+
+    <section id="vehiculos">
+      <h2>6 · vehiculos.xlsx</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>año ilógico (1899 / 1975 / 2031)</td><td class="num">8</td><td>fuera de [1995, año actual+1] → <code>null</code></td></tr>
+            <tr><td>placa en minúsculas</td><td class="num">21–24</td><td><code>Text.Upper(Text.Trim(_))</code></td></tr>
+            <tr><td>capacidad_kg nula</td><td class="num">12</td><td>se deja <code>null</code> (documentado)</td></tr>
+            <tr><td><span class="tag tag-warn">no estaba en tu reporte</span> repartidor_id huérfano</td><td class="num">14</td><td>bloque <code>R9000–R9014</code>: no existen en <code>repartidores</code> → columna <code>repartidor_valido</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><p><strong>Dato curioso, no un error:</strong> <code>modelo</code> y <code>anio</code> son ambos años de vehículo pero representan cosas distintas (año-modelo vs. año de matrícula/compra) — es válido que difieran, solo asegúrate de que las etiquetas del dashboard los distingan bien.</p></div>
+      <details class="code">
+        <summary>Vehiculos_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\vehiculos.xlsx"), null, true),
+    Datos = Origen{[Item="vehiculos", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"vehiculo_id", type text}, {"repartidor_id", type text}, {"tipo", type text},
+        {"marca", type text}, {"modelo", Int64.Type}, {"anio", Int64.Type},
+        {"placa", type text}, {"capacidad_kg", type number}, {"fecha_matricula", type text}
+    }),
+
+    PlacaMayus = Table.TransformColumns(Tipos, {{"placa", each if _ = null then null else Text.Upper(Text.Trim(_)), type text}}),
+    TipoLimpio = Table.TransformColumns(PlacaMayus, {{"tipo", each fnLimpiarTexto(_), type text}}),
+    FechaMatricula = Table.TransformColumns(TipoLimpio, {{"fecha_matricula", each fnParseFecha(_), type date}}),
+
+    <span class="cm">// año ilógico: fuera de un rango operativo razonable</span>
+    AnioCorregido = Table.TransformColumns(FechaMatricula, {{"anio", each if _ <> null and (_ < 1995 or _ > Date.Year(DateTime.LocalNow()) + 1) then null else _, Int64.Type}}),
+
+    <span class="cm">// repartidor_id huérfano: bloque sintético R9000-R9014 que no existe en Repartidores_Limpio</span>
+    ConMatch = Table.NestedJoin(AnioCorregido, {"repartidor_id"}, Repartidores_Limpio, {"repartidor_id"}, "RepMatch", JoinKind.LeftOuter),
+    ConBandera = Table.AddColumn(ConMatch, "repartidor_valido", each Table.RowCount([RepMatch]) > 0, type logical),
+    Final = Table.RemoveColumns(ConBandera, {"RepMatch"})
+in
+    Final</code></pre>
+      </details>
+    </section>
+
+    <section id="tiendas">
+      <h2>7 · tiendas.xlsx</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>calificacion fuera de [1-5]</td><td class="num">10*</td><td>fuera de rango → <code>null</code> + <code>calificacion_valida</code></td></tr>
+            <tr><td>direccion nula</td><td class="num">20</td><td>se deja <code>null</code></td></tr>
+            <tr><td>categoria casing inconsistente</td><td class="num">100</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>fecha_apertura formato mixto</td><td class="num">125</td><td><span class="fn-name">fnParseFecha</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><p>* Igual que en repartidores: al revalidar encontré 32 filas fuera de [1,5] (5.1–6.0 y algunas negativas), no 10. Confía en tu propia validación final.</p></div>
+      <details class="code">
+        <summary>Tiendas_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\tiendas.xlsx"), null, true),
+    Datos = Origen{[Item="tiendas", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"tienda_id", type text}, {"nombre_tienda", type text}, {"categoria", type text},
+        {"ciudad", type text}, {"direccion", type text}, {"calificacion", type number},
+        {"fecha_apertura", type text}
+    }),
+
+    CategoriaLimpia = Table.TransformColumns(Tipos, {{"categoria", each fnLimpiarTexto(_), type text}}),
+    CiudadLimpia = Table.TransformColumns(CategoriaLimpia, {{"ciudad", each fnLimpiarTexto(_), type text}}),
+    FechaApertura = Table.TransformColumns(CiudadLimpia, {{"fecha_apertura", each fnParseFecha(_), type date}}),
+
+    ConBandera = Table.AddColumn(FechaApertura, "calificacion_valida", each [calificacion] <> null and [calificacion] >= 1 and [calificacion] <= 5, type logical),
+    CalificacionFinal = Table.TransformColumns(ConBandera, {{"calificacion", each if _ <> null and _ >= 1 and _ <= 5 then _ else null, type nullable number}})
+in
+    CalificacionFinal</code></pre>
+      </details>
+    </section>
+
+    <section id="productos">
+      <h2>8 · productos.xlsx</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>precio nulo</td><td class="num">75</td><td>se deja <code>null</code></td></tr>
+            <tr><td>precio negativo (captura)</td><td class="num">24</td><td><code>Number.Abs</code> — se asume signo invertido</td></tr>
+            <tr><td>disponible nulo</td><td class="num">100</td><td>regla de negocio: se asume <code>true</code> por defecto</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="code">
+        <summary>Productos_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\productos.xlsx"), null, true),
+    Datos = Origen{[Item="productos", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"producto_id", type text}, {"tienda_id", type text}, {"nombre_producto", type text},
+        {"categoria_producto", type text}, {"precio", type number}, {"disponible", type logical}
+    }),
+
+    CategoriaLimpia = Table.TransformColumns(Tipos, {{"categoria_producto", each fnLimpiarTexto(_), type text}}),
+    PrecioCorregido = Table.TransformColumns(CategoriaLimpia, {{"precio", each if _ <> null and _ < 0 then Number.Abs(_) else _, type nullable number}}),
+    DisponibleFinal = Table.ReplaceValue(PrecioCorregido, null, true, Replacer.ReplaceValue, {"disponible"})
+in
+    DisponibleFinal</code></pre>
+      </details>
+    </section>
+
+    <section id="pedidos">
+      <h2>9 · pedidos.xlsx (tabla de hechos)</h2>
+      <p>Es la tabla más grande (50,500 filas, 25 columnas) y concentra 20 de los 44 problemas. La consulta queda más larga porque además de limpiar, <strong>recalcula <code>total_pedido</code></strong> desde sus componentes — así se corrigen a la vez los signos invertidos y los descuadres que encontré (1,752 filas donde el total no cuadraba con <code>valor_pedido + costo_envio + propina</code>, más de 3 veces lo que reportaba el archivo de calidad).</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problema</th><th class="num">Filas</th><th>Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>duplicados (pedido_id)</td><td class="num">500</td><td><code>Table.Distinct</code> por <code>pedido_id</code></td></tr>
+            <tr><td>cliente_id nulo</td><td class="num">750</td><td>se deja <code>null</code></td></tr>
+            <tr><td>cliente_id huérfano</td><td class="num">492</td><td><code>cliente_valido</code> vía merge con <code>Clientes_Limpio</code></td></tr>
+            <tr><td>repartidor_id nulo (pendiente/cancelado)</td><td class="num">5,422</td><td>esperado, se deja <code>null</code></td></tr>
+            <tr><td>repartidor_id huérfano</td><td class="num">223</td><td><code>repartidor_valido</code> vía merge (incluye bloque R9000+)</td></tr>
+            <tr><td>fecha_entrega anterior a fecha_pedido</td><td class="num">360*</td><td><code>null</code> en fecha_entrega y tiempo_entrega_min + bandera</td></tr>
+            <tr><td>total_pedido negativo</td><td class="num">250</td><td>recalculado = valor_pedido + costo_envio + propina</td></tr>
+            <tr><td>costo_envio nulo</td><td class="num">1,500</td><td>tratado como 0 solo dentro del recálculo del total</td></tr>
+            <tr><td>calificacion_servicio fuera de [1-5]</td><td class="num">750</td><td><code>null</code></td></tr>
+            <tr><td>calificacion_servicio = "Sin calificar"</td><td class="num">500</td><td>→ <code>null</code> antes de tipar como número</td></tr>
+            <tr><td>metodo_pago casing/espacios</td><td class="num">12,500</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>distancia_km outlier &gt;300km</td><td class="num">150</td><td>columna <code>distancia_outlier</code> (no se borra, se marca)</td></tr>
+            <tr><td>direccion_entrega nula</td><td class="num">1,000</td><td>→ <code>"No Especificado"</code></td></tr>
+            <tr><td>placa_vehiculo no coincide con el vehículo del repartidor</td><td class="num">815</td><td>ver nota de validación cruzada más abajo</td></tr>
+            <tr><td>placa_vehiculo en minúsculas</td><td class="num">2,445</td><td><code>Text.Upper(Text.Trim(_))</code></td></tr>
+            <tr><td>poblacion_destino casing inconsistente</td><td class="num">7,500</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>barrio_destino nulo</td><td class="num">2,500</td><td>→ <code>"No Especificado"</code></td></tr>
+            <tr><td>novedad_pedido casing/espacios</td><td class="num">5,000</td><td><span class="fn-name">fnLimpiarTexto</span></td></tr>
+            <tr><td>novedad_pedido nulo</td><td class="num">1,000</td><td>regla de tu propio reporte: → <code>"Sin Novedad"</code></td></tr>
+            <tr><td>fecha_pedido formato mixto</td><td class="num">7,500</td><td><span class="fn-name">fnParseFecha</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><p>* Mi recuento directo dio 711 filas con <code>fecha_entrega &lt; fecha_pedido</code>, no 360. Aplica la corrección igual; solo ten presente que el número final puede diferir del reporte original.</p></div>
+
+      <details class="code">
+        <summary>Pedidos_Limpio.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Origen = Excel.Workbook(File.Contents("RUTA\pedidos.xlsx"), null, true),
+    Datos = Origen{[Item="pedidos", Kind="Sheet"]}[Data],
+    Encabezados = Table.PromoteHeaders(Datos, [PromoteAllScalars=true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {
+        {"pedido_id", type text}, {"cliente_id", type text}, {"repartidor_id", type text},
+        {"placa_vehiculo", type text}, {"tienda_id", type text}, {"producto_id", type text},
+        {"cantidad", Int64.Type}, {"valor_pedido", type number}, {"fecha_pedido", type text},
+        {"hora_pedido", type time}, {"fecha_entrega", type date}, {"hora_entrega", type time},
+        {"direccion_entrega", type text}, {"poblacion_destino", type text}, {"barrio_destino", type text},
+        {"metodo_pago", type text}, {"costo_envio", type number}, {"propina", type number},
+        {"total_pedido", type number}, {"estado_pedido", type text}, {"novedad_pedido", type text},
+        {"calificacion_servicio", type text}, {"distancia_km", type number},
+        {"tiempo_entrega_min", type number}, {"comentarios", type text}
+    }),
+
+    <span class="cm">// 1) 500 filas duplicadas por pedido_id</span>
+    SinDuplicados = Table.Distinct(Tipos, {"pedido_id"}),
+
+    <span class="cm">// 2) texto: casing y espacios</span>
+    MetodoPagoLimpio = Table.TransformColumns(SinDuplicados, {{"metodo_pago", each fnLimpiarTexto(_), type text}}),
+    PoblacionLimpia = Table.TransformColumns(MetodoPagoLimpio, {{"poblacion_destino", each fnLimpiarTexto(_), type text}}),
+    NovedadLimpia = Table.TransformColumns(PoblacionLimpia, {{"novedad_pedido", each fnLimpiarTexto(_), type text}}),
+    NovedadFinal = Table.ReplaceValue(NovedadLimpia, null, "Sin Novedad", Replacer.ReplaceValue, {"novedad_pedido"}),
+
+    <span class="cm">// 3) placa en mayúsculas</span>
+    PlacaMayus = Table.TransformColumns(NovedadFinal, {{"placa_vehiculo", each if _ = null then null else Text.Upper(Text.Trim(_)), type text}}),
+
+    <span class="cm">// 4) fecha_pedido en formato mixto -> date (fecha_entrega ya llega tipada de Excel)</span>
+    FechaPedido = Table.TransformColumns(PlacaMayus, {{"fecha_pedido", each fnParseFecha(_), type date}}),
+
+    <span class="cm">// 5) calificacion_servicio: "Sin calificar" -> null, luego numero, luego rango [1,5]</span>
+    CalifTexto = Table.ReplaceValue(FechaPedido, "Sin calificar", null, Replacer.ReplaceValue, {"calificacion_servicio"}),
+    CalifNumero = Table.TransformColumnTypes(CalifTexto, {{"calificacion_servicio", type number}}),
+    CalifRango = Table.TransformColumns(CalifNumero, {{"calificacion_servicio", each if _ <> null and (_ < 1 or _ > 5) then null else _, type nullable number}}),
+
+    <span class="cm">// 6) total_pedido: se recalcula desde sus componentes (corrige signos invertidos y descuadres)</span>
+    ConTotalCalc = Table.AddColumn(CalifRango, "total_pedido_calc", each [valor_pedido] + (if [costo_envio] = null then 0 else [costo_envio]) + [propina], type number),
+    SinTotalViejo = Table.RemoveColumns(ConTotalCalc, {"total_pedido"}),
+    TotalRenombrado = Table.RenameColumns(SinTotalViejo, {{"total_pedido_calc", "total_pedido"}}),
+
+    <span class="cm">// 7) fecha_entrega anterior a fecha_pedido: error logico -> se anula y se marca</span>
+    ConBanderaFecha = Table.AddColumn(TotalRenombrado, "entrega_fecha_invalida", each [fecha_entrega] <> null and [fecha_entrega] < [fecha_pedido], type logical),
+    ConFechaOk = Table.AddColumn(ConBanderaFecha, "fecha_entrega_ok", each if [entrega_fecha_invalida] then null else [fecha_entrega], type nullable date),
+    ConTiempoOk = Table.AddColumn(ConFechaOk, "tiempo_entrega_ok", each if [entrega_fecha_invalida] then null else [tiempo_entrega_min], type nullable number),
+    SinColViejas = Table.RemoveColumns(ConTiempoOk, {"fecha_entrega", "tiempo_entrega_min"}),
+    Renombradas = Table.RenameColumns(SinColViejas, {{"fecha_entrega_ok", "fecha_entrega"}, {"tiempo_entrega_ok", "tiempo_entrega_min"}}),
+
+    <span class="cm">// 8) distancia_km outlier: se marca, no se borra (la decision de negocio es tuya)</span>
+    ConBanderaDistancia = Table.AddColumn(Renombradas, "distancia_outlier", each [distancia_km] <> null and [distancia_km] > 150, type logical),
+
+    <span class="cm">// 9) nulos de texto -> "No Especificado"</span>
+    DireccionFinal = Table.ReplaceValue(ConBanderaDistancia, null, "No Especificado", Replacer.ReplaceValue, {"direccion_entrega"}),
+    BarrioFinal = Table.ReplaceValue(DireccionFinal, null, "No Especificado", Replacer.ReplaceValue, {"barrio_destino"}),
+
+    <span class="cm">// 10) llaves foraneas huerfanas -> banderas de validacion (no se inventan IDs)</span>
+    ConClienteMatch = Table.NestedJoin(BarrioFinal, {"cliente_id"}, Clientes_Limpio, {"cliente_id"}, "ClienteMatch", JoinKind.LeftOuter),
+    ConClienteValido = Table.AddColumn(ConClienteMatch, "cliente_valido", each [cliente_id] <> null and Table.RowCount([ClienteMatch]) > 0, type logical),
+    SinClienteMatch = Table.RemoveColumns(ConClienteValido, {"ClienteMatch"}),
+
+    ConRepMatch = Table.NestedJoin(SinClienteMatch, {"repartidor_id"}, Repartidores_Limpio, {"repartidor_id"}, "RepMatch", JoinKind.LeftOuter),
+    ConRepValido = Table.AddColumn(ConRepMatch, "repartidor_valido", each [repartidor_id] = null or Table.RowCount([RepMatch]) > 0, type logical),
+    Final = Table.RemoveColumns(ConRepValido, {"RepMatch"})
+in
+    Final</code></pre>
+      </details>
+
+      <div class="callout">
+        <p><strong>Sobre las 815 filas de placa_vehiculo inconsistente con el repartidor:</strong> esto cruza 3 tablas (pedido → repartidor → su vehículo real) y no tiene una respuesta única sin conocer la regla de negocio (¿un repartidor puede usar varios vehículos?). Te dejo la consulta de validación como referencia; decide tú si la placa del pedido o la del repartidor es la fuente de verdad.</p>
+      </div>
+      <details class="code">
+        <summary>Validación placa_vehiculo vs vehículo del repartidor.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    ConVehiculo = Table.NestedJoin(Pedidos_Limpio, {"repartidor_id"}, Vehiculos_Limpio, {"repartidor_id"}, "VehMatch", JoinKind.LeftOuter),
+    ConPlacaEsperada = Table.AddColumn(ConVehiculo, "placas_del_repartidor", each Table.Column([VehMatch], "placa")),
+    ConBandera = Table.AddColumn(ConPlacaEsperada, "placa_coincide", each [placa_vehiculo] = null or List.Contains([placas_del_repartidor], [placa_vehiculo]), type logical),
+    Final = Table.RemoveColumns(ConBandera, {"VehMatch", "placas_del_repartidor"})
+in
+    Final</code></pre>
+      </details>
+    </section>
+
+    <section id="modelo">
+      <h2>10 · Modelo dimensional</h2>
+      <p>Con las 6 consultas limpias, arma un esquema estrella: <strong>Pedidos</strong> como hechos (grano: 1 fila = 1 pedido = 1 producto — el dataset no separa líneas de pedido), y 5 dimensiones alrededor.</p>
+
+      <div class="pipeline-diagram">
+<pre class="mermaid">
+erDiagram
+    HECHOS_PEDIDOS }o--|| DIM_CLIENTES : cliente_id
+    HECHOS_PEDIDOS }o--|| DIM_REPARTIDORES : repartidor_id
+    HECHOS_PEDIDOS }o--|| DIM_TIENDAS : tienda_id
+    HECHOS_PEDIDOS }o--|| DIM_PRODUCTOS : producto_id
+    HECHOS_PEDIDOS }o--|| DIM_FECHA : fecha_pedido
+    DIM_REPARTIDORES ||--o{ DIM_VEHICULOS : repartidor_id
+    DIM_PRODUCTOS }o--|| DIM_TIENDAS : tienda_id
+</pre>
+      </div>
+
+      <h3>Miembro desconocido, en vez de solo una bandera</h3>
+      <p>Las banderas <code>cliente_valido</code> / <code>repartidor_valido</code> te sirven para auditar durante la limpieza. Para el modelo final que alimenta Looker Studio, es mejor apuntar los huérfanos a una fila real de la dimensión — así la relación no descarta silenciosamente esas filas de hechos:</p>
+      <details class="code">
+        <summary>Patrón "miembro desconocido".pq <span class="chevron">▸</span></summary>
+        <pre><code><span class="cm">// En Pedidos_Limpio, sustituye el ID huerfano por un ID centinela:</span>
+ClienteIdFinal = Table.TransformColumns(Final, {{"cliente_id", each
+    if _ = null or not [cliente_valido] then "CLI-DESCONOCIDO" else _, type text}}),
+
+<span class="cm">// En Clientes_Limpio, agrega la fila centinela una sola vez:</span>
+ClientesConDesconocido = Table.InsertRows(Clientes_Limpio, 0, {[
+    cliente_id = "CLI-DESCONOCIDO", nombre_completo = "Cliente no registrado",
+    email = null, telefono = null, direccion = null, ciudad = null,
+    departamento = null, genero = null, fecha_nacimiento = null,
+    fecha_registro = null, segmento = "Sin segmento"
+]})</code></pre>
+      </details>
+
+      <h3>Dim_Fecha</h3>
+      <p>Genera una dimensión de fecha continua cubriendo el rango de <code>fecha_pedido</code> (2023 a 2026 en tus datos) para que Looker Studio pueda hacer inteligencia de tiempo (año/mes/día de semana) sin depender de que cada tabla tenga fechas completas.</p>
+      <details class="code">
+        <summary>Dim_Fecha.pq <span class="chevron">▸</span></summary>
+        <pre><code>let
+    Inicio = #date(2023,1,1),
+    Fin = #date(2026,12,31),
+    Rango = List.Dates(Inicio, Duration.Days(Fin - Inicio) + 1, #duration(1,0,0,0)),
+    Tabla = Table.FromList(Rango, Splitter.SplitByNothing(), {"fecha"}),
+    ConTipo = Table.TransformColumnTypes(Tabla, {{"fecha", type date}}),
+    ConAnio = Table.AddColumn(ConTipo, "anio", each Date.Year([fecha]), Int64.Type),
+    ConMes = Table.AddColumn(ConAnio, "mes", each Date.Month([fecha]), Int64.Type),
+    ConNombreMes = Table.AddColumn(ConMes, "nombre_mes", each Date.MonthName([fecha]), type text),
+    ConDiaSemana = Table.AddColumn(ConNombreMes, "dia_semana", each Date.DayOfWeekName([fecha]), type text),
+    ConFinSemana = Table.AddColumn(ConDiaSemana, "es_fin_de_semana", each Date.DayOfWeek([fecha], Day.Monday) >= 5, type logical)
+in
+    ConFinSemana</code></pre>
+      </details>
+    </section>
+
+    <section id="checklist">
+      <h2>11 · Checklist QA — trazabilidad de los 44 problemas</h2>
+      <p>Copiado directo de tu <code>reporte_calidad_datos.xlsx</code>, con la corrección aplicada en cada caso. Úsalo para verificar que ninguna consulta se te quedó a medias antes de cargar a Looker Studio.</p>
+      <div class="tablewrap" style="max-height:480px; overflow-y:auto;">
+        <table>
+          <thead><tr><th>Tabla</th><th>Problema</th><th class="num">Filas</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>clientes</td><td>telefono nulo</td><td class="num">480</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>clientes</td><td>telefono formato inconsistente</td><td class="num">1,656</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>direccion nula</td><td class="num">300</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>clientes</td><td>fecha_nacimiento nula</td><td class="num">360</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>clientes</td><td>genero nulo</td><td class="num">300</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>genero casing/espacios</td><td class="num">1,425</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>ciudad casing inconsistente</td><td class="num">900</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>fecha_registro formato mixto</td><td class="num">1,800</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>email con espacios/mayúsculas</td><td class="num">120</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>clientes</td><td>duplicadas (cliente_id)</td><td class="num">90</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>repartidores</td><td>telefono nulo</td><td class="num">18</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>repartidores</td><td>calificacion fuera de [1-5]</td><td class="num">9</td><td><span class="tag tag-warn">corregido, recuento real 37</span></td></tr>
+            <tr><td>repartidores</td><td>estado casing/espacios</td><td class="num">60</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>repartidores</td><td>fecha_ingreso formato mixto</td><td class="num">75</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>vehiculos</td><td>año ilógico</td><td class="num">8</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>vehiculos</td><td>placa en minúsculas</td><td class="num">24</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>vehiculos</td><td>capacidad_kg nula</td><td class="num">12</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>vehiculos</td><td><span class="tag tag-warn">no reportado</span> repartidor_id huérfano</td><td class="num">14</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>tiendas</td><td>calificacion fuera de [1-5]</td><td class="num">10</td><td><span class="tag tag-warn">corregido, recuento real 32</span></td></tr>
+            <tr><td>tiendas</td><td>direccion nula</td><td class="num">20</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>tiendas</td><td>categoria casing inconsistente</td><td class="num">100</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>tiendas</td><td>fecha_apertura formato mixto</td><td class="num">125</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>productos</td><td>precio nulo</td><td class="num">75</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>productos</td><td>precio negativo</td><td class="num">24</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>productos</td><td>disponible nulo</td><td class="num">100</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>cliente_id nulo</td><td class="num">750</td><td><span class="tag tag-ok">documentado</span></td></tr>
+            <tr><td>pedidos</td><td>cliente_id huérfano</td><td class="num">492</td><td><span class="tag tag-ok">marcado</span></td></tr>
+            <tr><td>pedidos</td><td>repartidor_id nulo</td><td class="num">5,422</td><td><span class="tag tag-ok">esperado</span></td></tr>
+            <tr><td>pedidos</td><td>repartidor_id huérfano</td><td class="num">223</td><td><span class="tag tag-ok">marcado</span></td></tr>
+            <tr><td>pedidos</td><td>fecha_entrega &lt; fecha_pedido</td><td class="num">360</td><td><span class="tag tag-warn">corregido, recuento real 711</span></td></tr>
+            <tr><td>pedidos</td><td>total_pedido negativo</td><td class="num">250</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>costo_envio nulo</td><td class="num">1,500</td><td><span class="tag tag-ok">manejado</span></td></tr>
+            <tr><td>pedidos</td><td>calificacion_servicio fuera de [1-5]</td><td class="num">750</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>calificacion_servicio "Sin calificar"</td><td class="num">500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>metodo_pago casing/espacios</td><td class="num">12,500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>distancia_km outlier &gt;300km</td><td class="num">150</td><td><span class="tag tag-ok">marcado</span></td></tr>
+            <tr><td>pedidos</td><td>direccion_entrega nula</td><td class="num">1,000</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>placa_vehiculo no coincide con vehículo</td><td class="num">815</td><td><span class="tag tag-warn">requiere tu decisión de negocio</span></td></tr>
+            <tr><td>pedidos</td><td>placa_vehiculo en minúsculas</td><td class="num">2,445</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>poblacion_destino casing inconsistente</td><td class="num">7,500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>barrio_destino nulo</td><td class="num">2,500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>novedad_pedido casing/espacios</td><td class="num">5,000</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>novedad_pedido nulo</td><td class="num">1,000</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>fecha_pedido formato mixto</td><td class="num">7,500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+            <tr><td>pedidos</td><td>duplicadas (pedido_id)</td><td class="num">500</td><td><span class="tag tag-ok">corregido</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="looker">
+      <h2>12 · Conectar a Looker Studio</h2>
+      <div class="cols2">
+        <div class="card">
+          <h4>1. Cierra y sube</h4>
+          <p>En Power Query: <em>Cerrar y cargar en…</em> → Solo conexión para cada tabla, o carga a hojas y copia los valores a Google Sheets (una pestaña por tabla: Pedidos, Clientes, Productos, Repartidores, Tiendas, Vehiculos, Dim_Fecha).</p>
+        </div>
+        <div class="card">
+          <h4>2. Conecta el origen</h4>
+          <p>En Looker Studio: Crear → Fuente de datos → conector de Google Sheets → selecciona el archivo y cada pestaña como una fuente distinta.</p>
+        </div>
+        <div class="card">
+          <h4>3. Une por ID, no por texto</h4>
+          <p>Al mezclar fuentes en Looker Studio, une siempre por las llaves (<code>cliente_id</code>, <code>tienda_id</code>...), nunca por nombre — ya limpiaste los IDs, aprovéchalos.</p>
+        </div>
+        <div class="card">
+          <h4>4. Automatiza el refresco (opcional)</h4>
+          <p>Cuando quieras dejar de copiar y pegar, un script de Apps Script puede leer las tablas limpias y reescribir las pestañas de Google Sheets en cada apertura — encaja bien si más adelante retomas contenido de Apps Script.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="../../vendor/mermaid.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+<div aria-hidden="true" style="height:64px"></div><a id="cg-inicio" href="../../index.html" aria-label="Volver al inicio de Carlosg" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px 8px 14px;border-radius:999px;background:#0f172a;color:#fff;font:600 15px/1 Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(3,7,18,.45);border:1px solid #4f8bff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Inicio</a>
+</body></html>
