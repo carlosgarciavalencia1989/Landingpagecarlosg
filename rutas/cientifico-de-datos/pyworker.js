@@ -1,5 +1,5 @@
-/* Python real (Pyodide) fuera del hilo principal. Se descarga del CDN oficial solo cuando se usa. */
-const BASE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+/* Python real (Pyodide) fuera del hilo principal. Se descarga de este mismo sitio; NumPy, pandas y otros paquetes, del CDN oficial. */
+const BASE = new URL("../../vendor/pyodide/", self.location.href).href;
 importScripts("harness.js", BASE + "pyodide.js");
 const ready = (async () => {
   const py = await loadPyodide({ indexURL: BASE });
